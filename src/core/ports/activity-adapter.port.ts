@@ -5,5 +5,6 @@ export interface ActivityAdapter {
   adapt(input: {
     sourceText: string;
     profile: LearningProfile;
+    signal?: AbortSignal;
   }): Promise<AdaptedActivity>;
 }

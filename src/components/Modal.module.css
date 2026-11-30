@@ -2,15 +2,21 @@
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 0;
+  overflow: hidden;
   color: var(--color-ink);
   background: var(--color-surface);
-  border: 0;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 24px 64px rgb(30 37 40 / 0.35);
+  border: 1px solid #cad9d0;
+  border-radius: 1.2rem;
+  box-shadow: 0 24px 64px rgb(21 44 35 / 28%);
+}
+
+.dialog[data-wide] {
+  width: min(44rem, calc(100vw - 2rem));
 }
 
 .dialog::backdrop {
-  background: rgb(30 37 40 / 0.55);
+  background: rgb(23 42 37 / 51%);
+  backdrop-filter: blur(3px);
 }
 
 .dialog[open] {
@@ -20,7 +26,7 @@
 @keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -29,9 +35,9 @@
 }
 
 .content {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem - 2px);
 }
 
 .header {
@@ -39,10 +45,31 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border-bottom: 1px solid #e0e8e3;
+  background: #f8faf8;
 }
 
 .title {
-  font-size: 1.375rem;
+  width: fit-content;
+  color: var(--color-primary);
+  font-size: 1.55rem;
+  letter-spacing: -0.025em;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.description {
+  margin: 0.4rem 0 0;
+  color: var(--color-ink-soft);
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 4vw, 1.5rem);
 }
 
 .close {
@@ -52,7 +79,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  margin: -0.35rem -0.35rem 0 0;
   color: var(--color-ink);
   background: transparent;
   border: 0;
@@ -62,4 +89,16 @@
 
 .close:hover {
   background: var(--color-primary-tint);
+}
+
+@media (max-width: 520px) {
+  .dialog,
+  .dialog[data-wide] {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .content {
+    max-height: calc(100dvh - 1rem - 2px);
+  }
 }

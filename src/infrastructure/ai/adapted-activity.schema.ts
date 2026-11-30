@@ -21,22 +21,22 @@ export const GEMINI_RESPONSE_SCHEMA: Schema = {
     },
     teacherNotes: { type: Type.STRING },
   },
-  required: ["title", "passage", "instructions", "questions"],
+  required: ["title", "passage", "instructions", "questions", "teacherNotes"],
 };
 
 export const aiAdaptedActivitySchema = z.object({
-  title: z.string().min(1),
-  passage: z.array(z.string().min(1)).default([]),
-  instructions: z.array(z.string().min(1)),
+  title: z.string().min(1).max(30_000),
+  passage: z.array(z.string().min(1).max(30_000)).default([]),
+  instructions: z.array(z.string().min(1).max(30_000)),
   questions: z
     .array(
       z.object({
         number: z.number().int().positive(),
-        statement: z.string().min(1),
-        options: z.array(z.string().min(1)).nullish(),
+        statement: z.string().min(1).max(30_000),
+        options: z.array(z.string().min(1).max(30_000)).nullish(),
       }),
     )
-    .min(1),
+    .max(2_000),
   teacherNotes: z.string().nullish(),
 });
 

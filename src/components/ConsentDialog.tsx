@@ -10,9 +10,14 @@ interface ConsentDialogProps {
   readonly open: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
+  readonly onPrivacyNavigate: () => void;
 }
 
-function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) {
+function ConsentForm({
+  onCancel,
+  onConfirm,
+  onPrivacyNavigate,
+}: Omit<ConsentDialogProps, "open">) {
   const [checked, setChecked] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -23,9 +28,10 @@ function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <p className={styles.text}>
-        O texto da atividade é enviado a um serviço de IA externo (Google Gemini) para ser
-        adaptado. No uso gratuito, esse conteúdo pode ser analisado pela Google para melhorar
-        seus produtos.
+        A adaptação envia o texto revisado a um serviço externo de IA. O Google Gemini é o
+        provedor principal, e a OpenAI pode receber o texto quando estiver configurada
+        como reserva. A opção “Só formatar” mantém o texto no navegador durante a
+        formatação.
       </p>
 
       <label className={styles.check}>
@@ -36,12 +42,15 @@ function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) 
           onChange={(event) => setChecked(event.target.checked)}
         />
         <span>
-          Confirmo que a atividade não contém nomes, laudos nem outros dados pessoais de alunos.
+          Confirmo que a atividade não contém nomes, laudos nem outros dados pessoais de
+          alunos.
         </span>
       </label>
 
       <p className={styles.link}>
-        <Link href="/saiba-mais#privacidade">Entenda como os dados são tratados</Link>
+        <Link href="/saiba-mais#privacidade" onNavigate={onPrivacyNavigate}>
+          Entenda como os dados são tratados
+        </Link>
       </p>
 
       <div className={styles.actions}>
@@ -49,17 +58,26 @@ function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) 
           Cancelar
         </Button>
         <Button type="submit" disabled={!checked}>
-          Adaptar atividade
+          Adaptar com IA
         </Button>
       </div>
     </form>
   );
 }
 
-export function ConsentDialog({ open, onCancel, onConfirm }: ConsentDialogProps) {
+export function ConsentDialog({
+  open,
+  onCancel,
+  onConfirm,
+  onPrivacyNavigate,
+}: ConsentDialogProps) {
   return (
     <Modal open={open} onClose={onCancel} title="Antes de adaptar">
-      <ConsentForm onCancel={onCancel} onConfirm={onConfirm} />
+      <ConsentForm
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+        onPrivacyNavigate={onPrivacyNavigate}
+      />
     </Modal>
   );
 }

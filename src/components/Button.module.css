@@ -34,6 +34,15 @@
   background: var(--color-primary-tint);
 }
 
+.quiet {
+  color: var(--color-primary);
+  background: transparent;
+}
+
+.quiet:hover:not(:disabled) {
+  background: var(--color-primary-tint);
+}
+
 .danger {
   background: var(--color-danger);
   color: var(--color-on-primary);

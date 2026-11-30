@@ -21,8 +21,8 @@ export const LIMITATIONS: readonly Limitation[] = [
     text: "Hoje existem três perfis. Outras necessidades, como deficiência visual, auditiva ou intelectual, não têm regras próprias e exigem adaptações que este sistema não faz.",
   },
   {
-    title: "Somente texto, por enquanto",
-    text: "A entrada é o texto colado, com até 15.000 caracteres. Imagens, gráficos, tabelas, fórmulas e figuras não são adaptados nem descritos. O envio de PDF e Word está em desenvolvimento.",
+    title: "Importação de PDF e Word",
+    text: "Você pode importar PDF com texto selecionável e Word (.docx) de até 4 MB. PDFs podem ter até 30 páginas. Revise a ordem de leitura, as tabelas e os marcadores de imagens, gráficos e fórmulas. Para adaptação, mantenha o texto em até 15.000 caracteres.",
   },
   {
     title: "A formatação visual é uma sugestão",
@@ -30,6 +30,6 @@ export const LIMITATIONS: readonly Limitation[] = [
   },
   {
     title: "Depende de um serviço externo",
-    text: "A adaptação usa um serviço de IA de terceiros, que pode ficar lento, indisponível ou limitar o número de usos por dia. Nesses casos, tente novamente mais tarde.",
+    text: "A adaptação usa serviços de IA externos, que podem ficar lentos, indisponíveis ou atingir o limite de uso. Nesses casos, tente novamente ou use a opção “Só formatar” para manter a linguagem original.",
   },
 ];

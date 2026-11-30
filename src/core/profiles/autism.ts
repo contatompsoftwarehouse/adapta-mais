@@ -5,7 +5,7 @@ export const autismProfile: LearningProfile = {
   label: "Autismo (TEA)",
   description: "Usa linguagem literal, previsível e com expectativas explícitas.",
   content: {
-    highlightKeywords: true,
+    highlightKeywords: false,
     guidelines: [
       "Use linguagem literal, clara e objetiva.",
       "Diga exatamente o que se espera como resposta (por exemplo: 'Escreva uma frase.').",

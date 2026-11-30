@@ -6,7 +6,8 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Saiba mais",
-  description: "Como o Adapta+ funciona, suas limitações e os documentos oficiais que o inspiram.",
+  description:
+    "Como o Adapta+ funciona, suas limitações e os documentos oficiais que o inspiram.",
 };
 
 const SECTIONS = [
@@ -22,8 +23,8 @@ export default function LearnMorePage() {
       <div className={styles.intro}>
         <h1 className={styles.title}>Saiba mais sobre o Adapta+</h1>
         <p className={styles.lead}>
-          Entenda como as atividades são adaptadas, o que o sistema não faz e quais documentos
-          oficiais servem de base.
+          Entenda como as atividades são adaptadas, o que o sistema não faz e quais
+          documentos oficiais servem de base.
         </p>
       </div>
 
@@ -48,19 +49,22 @@ export default function LearnMorePage() {
             </h2>
             <ol className={styles.steps}>
               <li>
-                <strong>Você envia a atividade e escolhe o perfil.</strong> Cada perfil reúne
-                regras de linguagem e de organização do conteúdo.
+                <strong>
+                  Você cola o texto ou importa um PDF ou Word e escolhe um perfil.
+                </strong>
+                O texto importado fica disponível para revisão antes da adaptação.
               </li>
               <li>
-                <strong>A IA reescreve a linguagem e a estrutura.</strong> Ela deve manter o
-                objetivo, as questões e as informações do original.
+                <strong>A IA reescreve a linguagem e a estrutura.</strong> Ela deve manter
+                o objetivo, as questões e as informações do original.
               </li>
               <li>
-                <strong>O sistema aplica a formatação visual.</strong> Fonte, espaçamento e cor de
-                fundo vêm das regras do perfil, não da IA.
+                <strong>O sistema aplica a formatação visual.</strong> Fonte, espaçamento
+                e cor de fundo vêm das regras do perfil, não da IA.
               </li>
               <li>
-                <strong>Você revisa antes de usar.</strong> A palavra final é sempre do professor.
+                <strong>Você revisa antes de usar.</strong> Depois, pode copiar o texto ou
+                baixar a folha em PDF ou Word editável.
               </li>
             </ol>
           </section>
@@ -82,25 +86,41 @@ export default function LearnMorePage() {
             </ul>
           </section>
 
-          <section id="privacidade" className={styles.section} aria-labelledby="h-privacidade">
+          <section
+            id="privacidade"
+            className={styles.section}
+            aria-labelledby="h-privacidade"
+          >
             <h2 id="h-privacidade" className={styles.sectionTitle}>
               Privacidade e dados
             </h2>
             <div className={styles.notice}>
               <p>
-                O texto da atividade é enviado ao serviço Gemini, da Google, para ser adaptado.
-                Segundo os termos da Google, no uso gratuito o conteúdo enviado pode ser usado
-                para melhorar seus produtos e lido por revisores humanos. No uso pago, a Google
-                informa que não usa esse conteúdo para esse fim.
+                {process.env.NEXT_PUBLIC_DOCUMENTS_MODE === "browser"
+                  ? "A importação de arquivos e a exportação são processadas no navegador."
+                  : "A importação de arquivos e a exportação são processadas no servidor do Adapta+."}{" "}
+                A opção “Só formatar” organiza o texto no navegador. A adaptação com IA
+                envia somente o texto revisado e as instruções de adaptação ao Google
+                Gemini ou, quando configurada, à API da OpenAI.
               </p>
               <p>
-                Por isso, <strong>não inclua nomes, laudos ou outros dados pessoais de alunos</strong>
-                . A LGPD tem regras específicas para dados de crianças e adolescentes. O Adapta+
-                não salva atividades nem exige cadastro.
+                Por isso,{" "}
+                <strong>
+                  não inclua nomes, laudos ou outros dados pessoais de alunos
+                </strong>
+                . A LGPD tem regras específicas para dados de crianças e adolescentes. O
+                Adapta+ funciona sem cadastro. As atividades são processadas em memória e
+                a instalação pode usar um cache temporário de resultados, desativado por
+                padrão.
               </p>
               <p>
-                Os termos podem mudar. Confira a versão atual na página oficial da Google, listada
-                abaixo.
+                O tratamento do texto enviado a um provedor depende dos termos e da
+                configuração desse serviço.
+              </p>
+              <p>
+                <ExternalLink href="https://developers.openai.com/api/docs/guides/your-data">
+                  Tratamento de dados na API da OpenAI
+                </ExternalLink>
               </p>
             </div>
           </section>
@@ -111,9 +131,9 @@ export default function LearnMorePage() {
             </h2>
             <p className={styles.sectionLead}>
               As regras dos perfis foram inspiradas nos documentos abaixo. O Adapta+ não é
-              certificado nem endossado por essas instituições, e as regras devem ser revisadas
-              por um psicopedagogo ou educador especial. Os links abrem sites externos, cujo
-              conteúdo pode mudar.
+              certificado nem endossado por essas instituições, e as regras devem ser
+              revisadas por um psicopedagogo ou educador especial. Os links abrem sites
+              externos, cujo conteúdo pode mudar.
             </p>
 
             {REFERENCE_GROUPS.map((group) => (

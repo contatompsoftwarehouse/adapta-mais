@@ -1,7 +1,9 @@
 export type ErrorCode =
   | "VALIDATION_ERROR"
   | "UNSUPPORTED_FILE"
+  | "FILE_TOO_LARGE"
   | "FILE_READ_ERROR"
+  | "DOCUMENT_WITHOUT_TEXT"
   | "AI_PROVIDER_ERROR"
   | "EXPORT_ERROR";
 
@@ -24,14 +26,39 @@ export class ValidationError extends AppError {
 }
 
 export class UnsupportedFileError extends AppError {
-  constructor(mimeType: string) {
-    super(`Tipo de arquivo não suportado: ${mimeType}`, "UNSUPPORTED_FILE", 415);
+  constructor(detail: string) {
+    super(
+      `Formato não suportado (${detail}). Envie um arquivo PDF ou Word (.docx).`,
+      "UNSUPPORTED_FILE",
+      415,
+    );
+  }
+}
+
+export class FileTooLargeError extends AppError {
+  constructor(maxMegabytes: number) {
+    super(`O arquivo excede o limite de ${maxMegabytes} MB.`, "FILE_TOO_LARGE", 413);
   }
 }
 
 export class FileReadError extends AppError {
   constructor(cause?: unknown) {
-    super("Não foi possível ler o arquivo enviado.", "FILE_READ_ERROR", 422, { cause });
+    super(
+      "Não foi possível ler o arquivo. Ele pode estar corrompido ou protegido por senha.",
+      "FILE_READ_ERROR",
+      422,
+      { cause },
+    );
+  }
+}
+
+export class DocumentWithoutTextError extends AppError {
+  constructor() {
+    super(
+      "Não encontramos texto neste arquivo. Se for um PDF escaneado (só imagem), digite o texto ou envie uma versão com texto selecionável.",
+      "DOCUMENT_WITHOUT_TEXT",
+      422,
+    );
   }
 }
 

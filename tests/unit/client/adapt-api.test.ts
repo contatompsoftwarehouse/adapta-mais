@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdaptApiError, requestAdaptation } from "@/client/adapt-api";
 
-const request = { text: "texto", profileId: "dyslexia" } as const;
+const request = {
+  text: "texto",
+  profileId: "dyslexia",
+  confirmedNoPersonalData: true,
+} as const;
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
@@ -15,7 +19,18 @@ describe("requestAdaptation", () => {
   it("devolve o resultado quando a API responde com sucesso", async () => {
     const body = {
       activity: { title: "A", passage: [], instructions: [], questions: [] },
-      profile: { id: "dyslexia", label: "Dislexia", visual: {} },
+      profile: {
+        id: "dyslexia",
+        label: "Dislexia",
+        visual: {
+          fontFamily: "Arial",
+          fontSizePt: 13,
+          lineSpacing: 1.5,
+          backgroundHex: "#FAF3E0",
+          textHex: "#2B2B2B",
+          alignment: "left",
+        },
+      },
     };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(body)));
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatActivity } from "@/core/domain/format-activity";
+import { getProfile } from "@/core/profiles";
 import { AdaptApiError, requestAdaptation } from "@/client/adapt-api";
 import type { AdaptRequest, AdaptResult } from "@/client/adapt-api";
 
@@ -27,13 +29,30 @@ export function useAdaptActivity() {
 
     try {
       const result = await requestAdaptation(request, controller.signal);
-      setState({ status: "success", result });
+      if (!controller.signal.aborted) setState({ status: "success", result });
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (controller.signal.aborted) return;
       const message = error instanceof AdaptApiError ? error.message : UNEXPECTED_ERROR;
       setState({ status: "error", message });
     }
   }, []);
 
-  return { state, adapt };
+  function format({ text, profileId }: Pick<AdaptRequest, "text" | "profileId">) {
+    controllerRef.current?.abort();
+    setState({
+      status: "success",
+      result: {
+        activity: formatActivity(text),
+        profile: getProfile(profileId),
+        formattedOnly: true,
+      },
+    });
+  }
+
+  function reset() {
+    controllerRef.current?.abort();
+    setState({ status: "idle" });
+  }
+
+  return { state, adapt, format, reset };
 }

@@ -7,6 +7,7 @@ import styles from "./ResultSheet.module.css";
 interface ResultSheetProps {
   readonly activity: AdaptedActivity;
   readonly visual: VisualRules;
+  readonly formattedOnly?: boolean;
 }
 
 function toSheetStyle(visual: VisualRules): CSSProperties {
@@ -20,7 +21,9 @@ function toSheetStyle(visual: VisualRules): CSSProperties {
   } as CSSProperties;
 }
 
-export function ResultSheet({ activity, visual }: ResultSheetProps) {
+export function ResultSheet({ activity, visual, formattedOnly }: ResultSheetProps) {
+  const content = (text: string) =>
+    formattedOnly ? text : <EmphasizedText text={text} />;
   return (
     <article className={styles.sheet} style={toSheetStyle(visual)}>
       <h3 className={styles.title}>{activity.title}</h3>
@@ -29,7 +32,7 @@ export function ResultSheet({ activity, visual }: ResultSheetProps) {
         <section className={styles.section}>
           {activity.passage.map((paragraph, index) => (
             <p key={index} className={styles.paragraph}>
-              <EmphasizedText text={paragraph} />
+              {content(paragraph)}
             </p>
           ))}
         </section>
@@ -40,38 +43,34 @@ export function ResultSheet({ activity, visual }: ResultSheetProps) {
           <h4 className={styles.heading}>O que fazer</h4>
           <ol className={styles.steps}>
             {activity.instructions.map((instruction, index) => (
-              <li key={index}>
-                <EmphasizedText text={instruction} />
-              </li>
+              <li key={index}>{content(instruction)}</li>
             ))}
           </ol>
         </section>
       )}
 
-      <section className={styles.section}>
-        <h4 className={styles.heading}>Questões</h4>
-        <ol className={styles.questions} role="list">
-          {activity.questions.map((question) => (
-            <li key={question.number} className={styles.question}>
-              <span className={styles.number}>{question.number}</span>
-              <div>
-                <p className={styles.statement}>
-                  <EmphasizedText text={question.statement} />
-                </p>
-                {question.options && (
-                  <ol className={styles.options}>
-                    {question.options.map((option, index) => (
-                      <li key={index}>
-                        <EmphasizedText text={option} />
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {activity.questions.length > 0 && (
+        <section className={styles.section}>
+          <h4 className={styles.heading}>Questões</h4>
+          <ol className={styles.questions} role="list">
+            {activity.questions.map((question, index) => (
+              <li key={index} className={styles.question}>
+                <span className={styles.number}>{question.number}</span>
+                <div>
+                  <p className={styles.statement}>{content(question.statement)}</p>
+                  {Boolean(question.options?.length) && (
+                    <ol className={styles.options}>
+                      {question.options?.map((option, index) => (
+                        <li key={index}>{content(option)}</li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </article>
   );
 }

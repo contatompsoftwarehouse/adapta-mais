@@ -11,5 +11,9 @@ export interface ExportedFile {
 
 export interface DocumentExporter {
   readonly format: ExportFormat;
-  export(activity: AdaptedActivity, profile: LearningProfile): Promise<ExportedFile>;
+  export(
+    activity: AdaptedActivity,
+    profile: LearningProfile,
+    formattedOnly?: boolean,
+  ): Promise<ExportedFile>;
 }

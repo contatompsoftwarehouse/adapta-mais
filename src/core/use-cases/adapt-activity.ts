@@ -20,23 +20,30 @@ export class AdaptActivityUseCase {
     private readonly maxInputChars: number,
   ) {}
 
-  async execute(input: AdaptActivityInput): Promise<AdaptActivityOutput> {
+  async execute(
+    input: AdaptActivityInput,
+    signal?: AbortSignal,
+  ): Promise<AdaptActivityOutput> {
     const sourceText = input.text.trim();
 
     if (sourceText.length === 0) {
       throw new ValidationError("O texto da atividade não pode estar vazio.");
     }
-    if (sourceText.length > this.maxInputChars) {
+    if (input.text.length > this.maxInputChars) {
       throw new ValidationError(
         `O texto excede o limite de ${this.maxInputChars} caracteres.`,
       );
     }
     if (!isLearningProfileId(input.profileId)) {
-      throw new ValidationError(`Perfil de aprendizagem inválido: ${input.profileId}`);
+      throw new ValidationError("Perfil de aprendizagem inválido.");
     }
 
     const profile = getProfile(input.profileId);
-    const activity = await this.adapter.adapt({ sourceText, profile });
+    const activity = await this.adapter.adapt({
+      sourceText,
+      profile,
+      ...(signal ? { signal } : {}),
+    });
 
     return { activity, profile };
   }

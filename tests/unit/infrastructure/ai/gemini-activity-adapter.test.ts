@@ -95,9 +95,41 @@ describe("GeminiActivityAdapter", () => {
     expect(result.passage).toEqual([]);
   });
 
+  it("rejeita uma saída que muda a quantidade de alternativas", async () => {
+    await expect(
+      adapterReturning(validResponse).adapt({
+        sourceText:
+          "1) Explique o ciclo.\na) Evaporação\nb) Condensação\nc) Precipitação\n2) Escreva uma frase.",
+        profile: dyslexia,
+      }),
+    ).rejects.toBeInstanceOf(AiProviderError);
+  });
+
+  it("mantém no máximo duas palavras em destaque por frase", async () => {
+    const result = await adapterReturning(
+      JSON.stringify({
+        title: "Atividade",
+        passage: [],
+        instructions: [],
+        questions: [
+          {
+            number: 1,
+            statement: "[[Leia]] [[cada item]] e [[responda]]. [[Revise]] o resultado.",
+          },
+        ],
+      }),
+    ).adapt({ sourceText: "1) Leia e responda.", profile: dyslexia });
+    expect(result.questions[0].statement).toBe(
+      "[[Leia]] cada item e [[responda]]. [[Revise]] o resultado.",
+    );
+  });
+
   it("falha com AiProviderError quando o JSON é inválido", async () => {
     await expect(
-      adapterReturning("isto não é json").adapt({ sourceText: "texto", profile: dyslexia }),
+      adapterReturning("isto não é json").adapt({
+        sourceText: "texto",
+        profile: dyslexia,
+      }),
     ).rejects.toBeInstanceOf(AiProviderError);
   });
 

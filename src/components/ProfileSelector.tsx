@@ -6,12 +6,21 @@ interface ProfileSelectorProps {
   readonly value: LearningProfileId;
   readonly onChange: (id: LearningProfileId) => void;
   readonly disabled?: boolean;
+  readonly hideLegend?: boolean;
 }
 
-export function ProfileSelector({ profiles, value, onChange, disabled }: ProfileSelectorProps) {
+export function ProfileSelector({
+  profiles,
+  value,
+  onChange,
+  disabled,
+  hideLegend,
+}: ProfileSelectorProps) {
   return (
     <fieldset className={styles.fieldset} disabled={disabled}>
-      <legend className={styles.legend}>Perfil do aluno</legend>
+      <legend className={hideLegend ? "visually-hidden" : styles.legend}>
+        Perfil de aprendizagem
+      </legend>
       <div className={styles.list}>
         {profiles.map((profile) => (
           <label key={profile.id} className={styles.option}>

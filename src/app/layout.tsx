@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import { ActivityEditorProvider } from "@/components/ActivityEditorProvider";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ToastProvider } from "@/components/ToastProvider";
@@ -33,9 +34,11 @@ export default function RootLayout({
           <a className="skip-link" href="#conteudo">
             Ir para o conteúdo
           </a>
-          <Navbar />
-          {children}
-          <Footer />
+          <ActivityEditorProvider>
+            <Navbar />
+            {children}
+            <Footer />
+          </ActivityEditorProvider>
         </ToastProvider>
       </body>
     </html>
