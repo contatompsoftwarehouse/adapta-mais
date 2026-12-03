@@ -27,7 +27,6 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-    "miniflare": { "ws": "^8.23.1" },
     "terser": "^5.51.4"
   },
   "devDependencies": {
