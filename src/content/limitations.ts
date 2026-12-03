@@ -26,7 +26,7 @@ export const LIMITATIONS: readonly Limitation[] = [
   },
   {
     title: "A formatação visual é uma sugestão",
-    text: "Fonte, espaçamento e cor de fundo seguem boas práticas gerais. Cada aluno pode preferir outra combinação: pergunte a ele ou à família o que funciona melhor.",
+    text: "Fonte e espaçamento seguem boas práticas gerais. Cada aluno pode preferir outra combinação: pergunte a ele ou à família o que funciona melhor.",
   },
   {
     title: "Depende de um serviço externo",

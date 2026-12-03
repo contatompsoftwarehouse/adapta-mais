@@ -1,73 +1,141 @@
-import { Document, LineRuleType, Packer, Paragraph, TextRun } from "docx";
+import {
+  BorderStyle,
+  Document,
+  LineRuleType,
+  Packer,
+  Paragraph,
+  Tab,
+  TabStopType,
+  TextRun,
+} from "docx";
 import type { AdaptedActivity } from "@/core/domain/activity";
 import { activityOutline } from "@/core/domain/activity-outline";
+import { activitySheetLayout as layout } from "@/core/domain/activity-sheet-layout";
+import { activityTitle } from "@/core/domain/activity-text";
 import { DOCX_MIME_TYPE } from "@/core/domain/document-type";
 import type { LearningProfile } from "@/core/domain/learning-profile";
-import { parseEmphasis } from "@/core/domain/rich-text";
+import { activityTextSegments } from "@/core/domain/rich-text";
 import type { DocumentExporter } from "@/core/ports/document-exporter.port";
 
 export function createActivityDocx(
   activity: AdaptedActivity,
-  { visual, content }: LearningProfile,
+  { visual }: LearningProfile,
   formattedOnly = false,
 ) {
-  const color = visual.textHex.slice(1);
+  const title = activityTitle(activity, formattedOnly);
+  const bodySize = visual.fontSizePt;
+  const titleSize = bodySize * layout.titleScale;
+  const twips = (points: number) => Math.round(points * 20);
+  const questionLabelWidth = layout.questionNumberSize + layout.questionIndent;
+  const blocks = activityOutline(activity);
   return new Document({
-    title: activity.title,
-    creator: "Adapta+",
+    title,
     background: { color: visual.backgroundHex.slice(1) },
+    styles: {
+      default: {
+        document: {
+          run: {
+            font: visual.fontFamily,
+            color: visual.textHex.slice(1),
+            size: Math.round(bodySize * 2),
+            language: { value: "pt-BR" },
+          },
+        },
+      },
+    },
     sections: [
       {
         properties: {
           page: {
             size: { width: 11906, height: 16838 },
-            margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 },
+            margin: {
+              top: twips(layout.pagePaddingVerticalPt),
+              bottom: twips(layout.pagePaddingVerticalPt),
+              left: twips(layout.pagePaddingHorizontalPt),
+              right: twips(layout.pagePaddingHorizontalPt),
+            },
           },
         },
-        children: activityOutline(activity).map(({ kind, text, prefix }) => {
-          const heading = kind === "title" || kind === "heading";
-          const size = Math.round(
-            visual.fontSizePt * 2 * (kind === "title" ? 1.5 : heading ? 1.2 : 1),
+        children: blocks.map(({ kind, text, prefix, literal }, index) => {
+          const isTitle = kind === "title";
+          const previous = blocks[index - 1]?.kind;
+          const next = blocks[index + 1]?.kind;
+          const before = {
+            title: 0,
+            paragraph: previous === "paragraph" ? layout.paragraphSpacing : 0,
+            step: previous === "step" ? layout.stepSpacing : layout.sectionSpacing,
+            question:
+              previous === "question" || previous === "option"
+                ? layout.questionSpacing + layout.questionPadding
+                : layout.sectionSpacing,
+            option:
+              previous === "option" ? layout.optionSpacing : layout.statementSpacing,
+          }[kind];
+          const labelWidth = twips(
+            bodySize *
+              {
+                title: 0,
+                paragraph: 0,
+                step: layout.stepIndent,
+                question: questionLabelWidth,
+                option: layout.optionLabelWidth,
+              }[kind],
           );
-          const runs: TextRun[] = [];
-          if (prefix)
-            runs.push(
-              new TextRun({
-                text: prefix + " ",
-                bold: true,
-                font: visual.fontFamily,
-                color,
-                size,
-              }),
-            );
-          for (const segment of formattedOnly
-            ? [{ text, bold: false }]
-            : parseEmphasis(text)) {
-            segment.text.split("\n").forEach((line, index) => {
-              runs.push(
+          const indent =
+            labelWidth + (kind === "option" ? twips(bodySize * questionLabelWidth) : 0);
+          const segments = isTitle
+            ? [{ text: title, bold: true }]
+            : activityTextSegments(text, {
+                formattedOnly,
+                literal,
+                highlightWords:
+                  kind === "paragraph" ? activity.highlightWords : undefined,
+              });
+          const content = segments.flatMap((segment) =>
+            segment.text.split(/\r\n?|\n/).map(
+              (line, lineIndex) =>
                 new TextRun({
-                  text: line,
-                  break: index ? 1 : undefined,
-                  font: visual.fontFamily,
-                  color,
-                  size,
-                  bold: heading || (content.highlightKeywords && segment.bold),
+                  children: line
+                    .split(/(\t)/)
+                    .map((part) => (part === "\t" ? new Tab() : part)),
+                  break: lineIndex ? 1 : undefined,
+                  size: isTitle ? Math.round(titleSize * 2) : undefined,
+                  bold: segment.bold,
                 }),
-              );
-            });
-          }
+            ),
+          );
           return new Paragraph({
             alignment: visual.alignment,
             spacing: {
-              line: Math.round(visual.lineSpacing * 240),
+              line: Math.round(
+                (isTitle ? layout.titleLineHeight : visual.lineSpacing) * 240,
+              ),
               lineRule: LineRuleType.AUTO,
-              after: kind === "option" ? 75 : 160,
+              before: previous === "title" ? 0 : twips(bodySize * before),
+              after: isTitle ? twips(titleSize * layout.titleSpacing) : undefined,
             },
-            indent: kind === "option" ? { left: 360 } : undefined,
-            keepNext: heading,
+            border:
+              kind === "question"
+                ? {
+                    top: {
+                      style: BorderStyle.SINGLE,
+                      size: 6,
+                      color: layout.questionBorderHex.slice(1),
+                      space: Math.round(bodySize * layout.questionPadding),
+                    },
+                  }
+                : undefined,
+            indent: prefix ? { left: indent, hanging: labelWidth } : undefined,
+            tabStops: prefix ? [{ type: TabStopType.LEFT, position: indent }] : undefined,
+            keepNext: isTitle || (kind === "question" && next === "option"),
             widowControl: true,
-            outlineLevel: heading ? (kind === "title" ? 0 : 1) : undefined,
-            children: runs,
+            outlineLevel: isTitle ? 0 : undefined,
+            children: prefix
+              ? [
+                  new TextRun({ children: [prefix, new Tab()], bold: kind !== "step" }),
+                  ...content,
+                ]
+              : content,
           });
         }),
       },

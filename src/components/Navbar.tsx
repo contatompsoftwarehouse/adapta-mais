@@ -29,12 +29,9 @@ export function Navbar() {
           <BrandLogo />
         </Link>
         <nav aria-label="Principal">
-          <ul className={styles.list}>
+          <ul className={styles.list} role="list">
             {items.map((item) => (
-              <li
-                key={item.href}
-                className={item.href === "/" ? styles.homeLink : undefined}
-              >
+              <li key={item.href}>
                 <Link
                   href={item.href}
                   className={styles.link}

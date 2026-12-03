@@ -1,13 +1,13 @@
-import { parseEmphasis } from "@/core/domain/rich-text";
+import { activityTextSegments, type ActivityTextOptions } from "@/core/domain/rich-text";
 
-interface EmphasizedTextProps {
+interface EmphasizedTextProps extends ActivityTextOptions {
   readonly text: string;
 }
 
-export function EmphasizedText({ text }: EmphasizedTextProps) {
+export function EmphasizedText({ text, ...options }: EmphasizedTextProps) {
   return (
     <>
-      {parseEmphasis(text).map((segment, index) =>
+      {activityTextSegments(text, options).map((segment, index) =>
         segment.bold ? <strong key={index}>{segment.text}</strong> : segment.text,
       )}
     </>

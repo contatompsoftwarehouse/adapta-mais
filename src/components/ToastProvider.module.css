@@ -41,7 +41,9 @@
 
 .message {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .close {
@@ -64,11 +66,9 @@
 
 @keyframes slide-in {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

@@ -51,6 +51,9 @@ export class ResilientTextGenerator implements JsonTextGenerator {
             signal: attemptSignal,
           });
           request.validateJson?.(result);
+          if (index > 0 && process.env.AI_METRICS === "true") {
+            console.info(JSON.stringify({ event: "adaptation_fallback", providerPosition: index + 1 }));
+          }
           return result;
         } catch (error) {
           lastError = error;

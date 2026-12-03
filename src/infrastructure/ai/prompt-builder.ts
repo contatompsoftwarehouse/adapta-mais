@@ -7,7 +7,9 @@ const UNIVERSAL_RULES: readonly string[] = [
   "Preserve o objetivo pedagógico e o nível de dificuldade conceitual da atividade original.",
   "Mantenha TODAS as informações do texto-base: simplifique a linguagem, mas não omita fatos, termos importantes nem etapas.",
   "Não remova nem acrescente questões; mantenha a mesma quantidade e a mesma ordem.",
-  "Mantenha a numeração original e todas as alternativas de cada questão, na ordem original.",
+  "Mantenha a numeração original e todas as alternativas de cada questão, na mesma ordem.",
+  "Preserve o texto das alternativas literalmente; não simplifique, traduza, renomeie ou combine alternativas.",
+  "Mantenha algarismos, valores, unidades, datas e sinais matemáticos do original.",
   "Preserve os marcadores de importação, como [imagem], [gráfico] e [fórmula], nas respectivas posições.",
   "Não invente conteúdo, dados, gabaritos ou respostas que não estejam no original.",
   "Adapte a linguagem e a organização, não o conteúdo que está sendo avaliado.",
@@ -28,12 +30,12 @@ function buildEmphasisRule(profile: LearningProfile): string {
 
 function buildFormatRules(profile: LearningProfile): readonly string[] {
   return [
-    "title: título curto da atividade.",
+    "title: título curto, específico e natural para a atividade; não use rótulos genéricos como 'Atividade' ou 'Exercício'.",
     "passage: parágrafos do texto de leitura (texto-base), um item por parágrafo. Use lista vazia se a atividade não tiver texto de apoio.",
     "instructions: somente comandos para o aluno, em passos curtos. Não copie o texto-base aqui.",
     "questions: cada uma com number, statement e, se houver alternativas, options.",
     "options: somente o texto de cada alternativa, sem letra no início.",
-    "teacherNotes: observações curtas e específicas para o professor sobre o que foi alterado.",
+    "teacherNotes: observações profissionais e específicas sobre simplificação, reorganização ou pontos que o professor deve revisar; não repita uma frase genérica.",
     "Escreva em texto puro: sem markdown (sem asteriscos, sem #) e sem numeração manual como '1.' ou 'a)'. A numeração é feita pelo sistema.",
     buildEmphasisRule(profile),
   ];

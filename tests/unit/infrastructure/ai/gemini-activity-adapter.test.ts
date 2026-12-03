@@ -105,6 +105,45 @@ describe("GeminiActivityAdapter", () => {
     ).rejects.toBeInstanceOf(AiProviderError);
   });
 
+  it("rejeita uma saída que inverte alternativas com a mesma contagem", async () => {
+    await expect(
+      adapterReturning(validResponse).adapt({
+        sourceText: "1) Explique o ciclo.\na) Condensação\nb) Evaporação\n2) Escreva uma frase.",
+        profile: dyslexia,
+      }),
+    ).rejects.toBeInstanceOf(AiProviderError);
+  });
+
+  it("mantém letras e texto literal do original em alternativas verificadas", async () => {
+    const adapted = {
+      title: "Atividade",
+      instructions: [],
+      questions: [{ number: 1, statement: "Escolha uma opção.", options: ["Água fria", "Vapor"] }],
+    };
+    const result = await adapterReturning(JSON.stringify(adapted)).adapt({
+      sourceText: "1) Escolha uma opção.\na) Água\nfria\nc) Vapor",
+      profile: dyslexia,
+    });
+    expect(result.questions[0]).toMatchObject({
+      options: ["Água\nfria", "Vapor"],
+      optionLabels: ["a", "c"],
+      literalOptions: true,
+    });
+  });
+
+  it("rejeita alteração de valor numérico no enunciado", async () => {
+    const response = JSON.stringify({
+      title: "Atividade",
+      instructions: [],
+      questions: [{ number: 1, statement: "Qual é o valor de 3 + 2?" }],
+    });
+
+    await expect(adapterReturning(response).adapt({
+      sourceText: "1) Calcule 3 + 7.",
+      profile: dyslexia,
+    })).rejects.toBeInstanceOf(AiProviderError);
+  });
+
   it("mantém no máximo duas palavras em destaque por frase", async () => {
     const result = await adapterReturning(
       JSON.stringify({
@@ -148,6 +187,22 @@ describe("GeminiActivityAdapter", () => {
         sourceText: "texto",
         profile: dyslexia,
       }),
+    ).rejects.toBeInstanceOf(AiProviderError);
+  });
+
+  it("rejeita questões com números duplicados", async () => {
+    await expect(
+      adapterReturning(
+        JSON.stringify({
+          title: "Atividade",
+          passage: [],
+          instructions: [],
+          questions: [
+            { number: 1, statement: "Primeira pergunta." },
+            { number: 1, statement: "Segunda pergunta." },
+          ],
+        }),
+      ).adapt({ sourceText: "1) Primeira pergunta.\n2) Segunda pergunta.", profile: dyslexia }),
     ).rejects.toBeInstanceOf(AiProviderError);
   });
 });

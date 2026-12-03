@@ -1,4 +1,4 @@
-import { OPTION_PATTERN, QUESTION_PATTERN } from "@/core/domain/activity-patterns";
+import { matchOption, QUESTION_PATTERN } from "@/core/domain/activity-patterns";
 
 export interface PdfFragment {
   readonly text: string;
@@ -61,7 +61,7 @@ function marginKey(row: Row, height: number): string | undefined {
   if (
     !text ||
     text.startsWith("[") ||
-    OPTION_PATTERN.test(text) ||
+    matchOption(text) ||
     QUESTION_PATTERN.test(text)
   )
     return undefined;
@@ -125,7 +125,7 @@ function paragraphs(content: readonly Row[]): string {
     const isClose = lineGap <= fontSize * 1.65 && indentation < fontSize * 0.75;
     const isStructural =
       QUESTION_PATTERN.test(line) ||
-      OPTION_PATTERN.test(line) ||
+      matchOption(line) ||
       /^(?:[-•*–]\s|\[)/.test(line);
     if (
       previous &&

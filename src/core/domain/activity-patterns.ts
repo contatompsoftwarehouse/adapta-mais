@@ -1,21 +1,41 @@
+import { normalizeExtractedText } from "./text-normalizer";
+
 export const QUESTION_PATTERN = /^(?:quest[ãa]o\s+)?(\d{1,4})\s*[).:\-–]\s+(.*)$/i;
-export const OPTION_PATTERN = /^(?:\(\s*)?([a-z])\s*[).\-–]\s+(.*)$/i;
+const OPTION_PATTERN = /^(?:\(\s*)?([a-z]{1,2})\s*([).\-–])\s+(.*)$/i;
 
 interface SourceQuestion {
   readonly number: number;
-  readonly options: string[];
+  statement: string;
+  readonly options: { readonly label: string; text: string }[];
 }
 
-export function findSourceQuestions(text: string): SourceQuestion[] {
+export function matchOption(line: string) {
+  const match = OPTION_PATTERN.exec(line);
+  if (!match || (match[1].length > 1 && match[2] !== ")")) return null;
+  return { label: match[1], text: match[3] };
+}
+
+export function sourceActivityStructure(text: string) {
+  const introduction: string[] = [];
   const questions: SourceQuestion[] = [];
-  for (const line of text.split("\n")) {
-    const question = QUESTION_PATTERN.exec(line.trim());
+  for (const raw of normalizeExtractedText(text).split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const question = QUESTION_PATTERN.exec(line);
     if (question) {
-      questions.push({ number: Number(question[1]), options: [] });
+      questions.push({ number: Number(question[1]), statement: question[2], options: [] });
       continue;
     }
-    const option = OPTION_PATTERN.exec(line.trim());
-    if (option) questions.at(-1)?.options.push(option[1].toLowerCase());
+    const current = questions.at(-1);
+    if (!current) {
+      introduction.push(line);
+      continue;
+    }
+    const option = matchOption(line);
+    const previous = current.options.at(-1);
+    if (option) current.options.push(option);
+    else if (previous) previous.text += "\n" + line;
+    else current.statement += "\n" + line;
   }
-  return questions;
+  return { introduction, questions };
 }

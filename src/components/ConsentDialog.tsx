@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Button } from "./Button";
 import styles from "./ConsentDialog.module.css";
 import { Modal } from "./Modal";
@@ -10,15 +10,14 @@ interface ConsentDialogProps {
   readonly open: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
-  readonly onPrivacyNavigate: () => void;
 }
 
 function ConsentForm({
   onCancel,
   onConfirm,
-  onPrivacyNavigate,
 }: Omit<ConsentDialogProps, "open">) {
   const [checked, setChecked] = useState(false);
+  const noticeId = useId();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,7 +26,7 @@ function ConsentForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <p className={styles.text}>
+      <p className={styles.text} id={noticeId}>
         A adaptação envia o texto revisado a um serviço externo de IA. O Google Gemini é o
         provedor principal, e a OpenAI pode receber o texto quando estiver configurada
         como reserva. A opção “Só formatar” mantém o texto no navegador durante a
@@ -38,6 +37,8 @@ function ConsentForm({
         <input
           type="checkbox"
           className={styles.checkbox}
+          data-initial-focus
+          aria-describedby={noticeId}
           checked={checked}
           onChange={(event) => setChecked(event.target.checked)}
         />
@@ -48,8 +49,8 @@ function ConsentForm({
       </label>
 
       <p className={styles.link}>
-        <Link href="/saiba-mais#privacidade" onNavigate={onPrivacyNavigate}>
-          Entenda como os dados são tratados
+        <Link href="/saiba-mais#privacidade" target="_blank" rel="noopener noreferrer">
+          Entenda como os dados são tratados (nova aba)
         </Link>
       </p>
 
@@ -69,14 +70,12 @@ export function ConsentDialog({
   open,
   onCancel,
   onConfirm,
-  onPrivacyNavigate,
 }: ConsentDialogProps) {
   return (
     <Modal open={open} onClose={onCancel} title="Antes de adaptar">
       <ConsentForm
         onCancel={onCancel}
         onConfirm={onConfirm}
-        onPrivacyNavigate={onPrivacyNavigate}
       />
     </Modal>
   );

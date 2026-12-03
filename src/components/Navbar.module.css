@@ -114,7 +114,29 @@
 }
 
 @media (max-width: 430px) {
-  .homeLink {
-    display: none;
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand action" "navigation navigation";
+  }
+
+  .brand { grid-area: brand; }
+  .action { grid-area: action; }
+  .inner nav { grid-area: navigation; }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .link {
+    justify-content: center;
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 430px), (max-height: 480px) {
+  .header {
+    position: static;
   }
 }

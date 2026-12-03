@@ -4,6 +4,8 @@ import { LIMITATIONS } from "@/content/limitations";
 import { REFERENCE_GROUPS } from "@/content/references";
 import styles from "./page.module.css";
 
+const privacyContact = process.env.NEXT_PUBLIC_PRIVACY_CONTACT?.trim();
+
 export const metadata: Metadata = {
   title: "Saiba mais",
   description:
@@ -14,12 +16,13 @@ const SECTIONS = [
   { id: "como-funciona", label: "Como funciona" },
   { id: "limitacoes", label: "Limitações" },
   { id: "privacidade", label: "Privacidade e dados" },
+  { id: "acessibilidade", label: "Acessibilidade" },
   { id: "referencias", label: "Documentos oficiais" },
 ] as const;
 
 export default function LearnMorePage() {
   return (
-    <main id="conteudo" className={styles.main}>
+    <main id="conteudo" className={styles.main} tabIndex={-1}>
       <div className={styles.intro}>
         <h1 className={styles.title}>Saiba mais sobre o Adapta+</h1>
         <p className={styles.lead}>
@@ -31,7 +34,7 @@ export default function LearnMorePage() {
       <div className={styles.layout}>
         <nav className={styles.toc} aria-label="Nesta página">
           <p className={styles.tocTitle}>Nesta página</p>
-          <ul className={styles.tocList}>
+          <ul className={styles.tocList} role="list">
             {SECTIONS.map((section) => (
               <li key={section.id}>
                 <a className={styles.tocLink} href={`#${section.id}`}>
@@ -43,7 +46,7 @@ export default function LearnMorePage() {
         </nav>
 
         <div className={styles.content}>
-          <section id="como-funciona" className={styles.section} aria-labelledby="h-como">
+          <section id="como-funciona" className={styles.section} aria-labelledby="h-como" tabIndex={-1}>
             <h2 id="h-como" className={styles.sectionTitle}>
               Como funciona
             </h2>
@@ -59,8 +62,8 @@ export default function LearnMorePage() {
                 o objetivo, as questões e as informações do original.
               </li>
               <li>
-                <strong>O sistema aplica a formatação visual.</strong> Fonte, espaçamento
-                e cor de fundo vêm das regras do perfil, não da IA.
+                <strong>O sistema aplica a formatação visual.</strong> A folha tem fundo
+                branco, com fonte e espaçamento definidos pelo perfil.
               </li>
               <li>
                 <strong>Você revisa antes de usar.</strong> Depois, pode copiar o texto ou
@@ -69,14 +72,14 @@ export default function LearnMorePage() {
             </ol>
           </section>
 
-          <section id="limitacoes" className={styles.section} aria-labelledby="h-limites">
+          <section id="limitacoes" className={styles.section} aria-labelledby="h-limites" tabIndex={-1}>
             <h2 id="h-limites" className={styles.sectionTitle}>
               Limitações
             </h2>
             <p className={styles.sectionLead}>
               Conhecer o que o sistema não faz ajuda a usá-lo com segurança.
             </p>
-            <ul className={styles.cards}>
+            <ul className={styles.cards} role="list">
               {LIMITATIONS.map((item) => (
                 <li key={item.title} className={styles.card}>
                   <h3 className={styles.cardTitle}>{item.title}</h3>
@@ -90,6 +93,7 @@ export default function LearnMorePage() {
             id="privacidade"
             className={styles.section}
             aria-labelledby="h-privacidade"
+            tabIndex={-1}
           >
             <h2 id="h-privacidade" className={styles.sectionTitle}>
               Privacidade e dados
@@ -115,17 +119,50 @@ export default function LearnMorePage() {
               </p>
               <p>
                 O tratamento do texto enviado a um provedor depende dos termos e da
-                configuração desse serviço.
+                configuração desse serviço. A hospedagem usa o endereço de rede para
+                limitar chamadas à IA. Os contadores de uso e as métricas de operação
+                do Adapta+ não incluem o conteúdo das atividades.
               </p>
               <p>
+                <ExternalLink href="https://aistudio.google.com/docs/terms#data-use-unpaid">
+                  Tratamento de dados na API Gemini
+                </ExternalLink>
+                {" · "}
                 <ExternalLink href="https://developers.openai.com/api/docs/guides/your-data">
                   Tratamento de dados na API da OpenAI
                 </ExternalLink>
               </p>
+              {privacyContact && (
+                <p>Para questões de privacidade, escreva para <a href={`mailto:${privacyContact}`}>{privacyContact}</a>.</p>
+              )}
             </div>
           </section>
 
-          <section id="referencias" className={styles.section} aria-labelledby="h-ref">
+          <section
+            id="acessibilidade"
+            aria-labelledby="h-acessibilidade"
+            tabIndex={-1}
+          >
+            <h2 id="h-acessibilidade" className={styles.sectionTitle}>
+              Acessibilidade
+            </h2>
+            <p>
+              Você pode navegar por teclado, usar o link “Ir para o conteúdo” e fechar
+              os modais com Esc. A interface respeita a preferência por movimento reduzido.
+            </p>
+            <p>
+              Os fluxos principais passam por testes de teclado e verificações automáticas.
+              A avaliação manual com leitores de tela integra a validação da conformidade
+              com a WCAG 2.2 AA.
+            </p>
+            <p>
+              <ExternalLink href="https://www.w3.org/WAI/test-evaluate/">
+                Orientações do W3C para avaliar acessibilidade
+              </ExternalLink>
+            </p>
+          </section>
+
+          <section id="referencias" className={styles.section} aria-labelledby="h-ref" tabIndex={-1}>
             <h2 id="h-ref" className={styles.sectionTitle}>
               Documentos oficiais e referências
             </h2>
@@ -140,7 +177,7 @@ export default function LearnMorePage() {
               <div key={group.id} className={styles.group}>
                 <h3 className={styles.groupTitle}>{group.title}</h3>
                 <p className={styles.groupText}>{group.description}</p>
-                <ul className={styles.cards}>
+                <ul className={styles.cards} role="list">
                   {group.items.map((item) => (
                     <li key={item.id} className={styles.card}>
                       <h4 className={styles.cardTitle}>{item.title}</h4>

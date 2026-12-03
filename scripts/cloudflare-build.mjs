@@ -15,6 +15,9 @@ const envFiles = [
   ".env.test.local",
 ];
 const sensitive = ["GEMINI_API_KEY", "OPENAI_API_KEY"];
+if (sensitive.some((key) => process.env[key]?.trim())) {
+  throw new Error("Configure as chaves de IA nos segredos de execução do Worker, fora do ambiente de build.");
+}
 for (const file of envFiles) {
   if (!existsSync(file)) continue;
   const values = parseEnv(readFileSync(file, "utf8"));

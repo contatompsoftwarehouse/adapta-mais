@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { LearningProfile, LearningProfileId } from "@/core/domain/learning-profile";
 import styles from "./ProfileSelector.module.css";
 
@@ -16,6 +17,7 @@ export function ProfileSelector({
   disabled,
   hideLegend,
 }: ProfileSelectorProps) {
+  const groupId = useId();
   return (
     <fieldset className={styles.fieldset} disabled={disabled}>
       <legend className={hideLegend ? "visually-hidden" : styles.legend}>
@@ -30,11 +32,13 @@ export function ProfileSelector({
               name="profile"
               value={profile.id}
               checked={profile.id === value}
+              aria-labelledby={`${groupId}-${profile.id}-name`}
+              aria-describedby={`${groupId}-${profile.id}-description`}
               onChange={() => onChange(profile.id)}
             />
             <span className={styles.card}>
-              <span className={styles.name}>{profile.label}</span>
-              <span className={styles.description}>{profile.description}</span>
+              <span className={styles.name} id={`${groupId}-${profile.id}-name`}>{profile.label}</span>
+              <span className={styles.description} id={`${groupId}-${profile.id}-description`}>{profile.description}</span>
             </span>
           </label>
         ))}

@@ -10,7 +10,7 @@
   --color-primary-tint: #e6efec;
   --color-accent: #b4552d;
   --color-border: #d9d3c7;
-  --color-border-strong: #8c948f;
+  --color-border-strong: #69766f;
   --color-danger: #9b2c1f;
   --color-danger-hover: #7d2318;
   --color-danger-tint: #fbedea;
@@ -44,6 +44,14 @@ html,
 body {
   margin: 0;
   padding: 0;
+}
+
+html {
+  scroll-padding-block-start: 5.5rem;
+}
+
+html:has([data-toast-visible]) {
+  scroll-padding-block-end: 7rem;
 }
 
 body {
@@ -95,9 +103,11 @@ a {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: var(--space-4);
-  top: -4rem;
+  top: var(--space-4);
+  max-width: calc(100% - 2 * var(--space-4));
+  transform: translateY(calc(-100% - 2 * var(--space-4)));
   z-index: 2000;
   padding: var(--space-3) var(--space-4);
   background: var(--color-primary);
@@ -108,7 +118,13 @@ a {
 }
 
 .skip-link:focus {
-  top: var(--space-4);
+  transform: none;
+}
+
+@media (max-width: 430px), (max-height: 480px) {
+  html {
+    scroll-padding-block-start: var(--space-4);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

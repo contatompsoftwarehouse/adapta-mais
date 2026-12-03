@@ -38,13 +38,16 @@ export async function exportDocumentInBrowser(result: AdaptResult, format: Expor
     );
   }
 
-  const [{ pdf }, { createActivityPdf, registerActivityPdfFonts }] = await Promise.all([
-    import("@react-pdf/renderer"),
-    import("@/infrastructure/documents/exporters/activity-pdf"),
-  ]);
+  const [{ pdf }, { createActivityPdf, registerActivityPdfFonts, renderWithActivityFonts }] =
+    await Promise.all([
+      import("@react-pdf/renderer"),
+      import("@/infrastructure/documents/exporters/activity-pdf"),
+    ]);
   if (!pdfFontsRegistered) {
     registerActivityPdfFonts("/fonts");
     pdfFontsRegistered = true;
   }
-  return pdf(createActivityPdf(result.activity, profile, result.formattedOnly)).toBlob();
+  return renderWithActivityFonts(() =>
+    pdf(createActivityPdf(result.activity, profile, result.formattedOnly)).toBlob(),
+  );
 }

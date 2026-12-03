@@ -61,10 +61,6 @@
   min-width: 0;
 }
 
-.section {
-  scroll-margin-top: 6rem;
-}
-
 .sectionTitle {
   margin-bottom: var(--space-3);
   font-size: 1.75rem;
@@ -139,6 +135,7 @@
   background: var(--color-primary-tint);
   border-left: 6px solid var(--color-primary);
   border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
 }
 
 .notice p {

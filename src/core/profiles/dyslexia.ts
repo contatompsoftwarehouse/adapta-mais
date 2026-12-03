@@ -26,7 +26,7 @@ export const dyslexiaProfile: LearningProfile = {
     fontFamily: "Arial",
     fontSizePt: 13,
     lineSpacing: 1.5,
-    backgroundHex: "#FAF3E0",
+    backgroundHex: "#FFFFFF",
     textHex: "#2B2B2B",
     alignment: "left",
   },

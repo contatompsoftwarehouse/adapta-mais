@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { downloadActivity } from "@/client/document-api";
 import { MAX_INPUT_CHARS } from "@/client/limits";
 import { activityToPlainText } from "@/core/domain/activity-text";
@@ -17,6 +17,7 @@ import { DocumentImport } from "./DocumentImport";
 import { HomeHero, HomeOverview } from "./HomeSections";
 import { Modal } from "./Modal";
 import { ResultPanel } from "./ResultPanel";
+import { ResultEditor } from "./ResultEditor";
 import { useToast } from "./ToastProvider";
 import styles from "./Workspace.module.css";
 
@@ -32,25 +33,31 @@ export function Workspace() {
   const [isClearOpen, setIsClearOpen] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
+  const [isResultEditorOpen, setIsResultEditorOpen] = useState(false);
+  const [confirmRetry, setConfirmRetry] = useState(false);
 
-  const { state, adapt, format, reset } = useAdaptActivity();
+  const { state, adapt, format, retry, reset, updateActivity, setReviewed } = useAdaptActivity();
   const { state: importState, read, reset: resetImport } = useImportActivity();
+  const importWarningsId = useId();
   const { showToast } = useToast();
-  const isLoading = state.status === "loading";
+  const isLoading = state.status === "loading" || (state.status === "success" && state.retrying === true);
   const isImporting = importState.status === "loading";
   const canSubmit =
     Boolean(text.trim()) && text.length <= MAX_INPUT_CHARS && !isLoading && !isImporting;
 
+  const readyStatus = state.status === "success" && !state.fallbackMessage
+    ? state.result.formattedOnly ? "formatted" : "adapted"
+    : null;
   useEffect(() => {
-    if (state.status === "success") {
+    if (readyStatus) {
       showToast(
         "success",
-        state.result.formattedOnly
+        readyStatus === "formatted"
           ? "Atividade formatada. Revise antes de usar."
           : "Atividade adaptada. Revise antes de usar.",
       );
     }
-  }, [state, showToast]);
+  }, [readyStatus, showToast]);
 
   useEffect(() => {
     if (importState.status === "success")
@@ -123,7 +130,7 @@ export function Workspace() {
   }
 
   async function handleCopy() {
-    if (state.status !== "success") return;
+    if (state.status !== "success" || !state.reviewed) return;
     try {
       await navigator.clipboard.writeText(
         activityToPlainText(state.result.activity, state.result.formattedOnly),
@@ -135,7 +142,7 @@ export function Workspace() {
   }
 
   async function handleExport(format: ExportFormat) {
-    if (state.status !== "success" || exporting) return;
+    if (state.status !== "success" || !state.reviewed || exporting) return;
     setExporting(format);
     try {
       await downloadActivity(state.result, format);
@@ -158,13 +165,17 @@ export function Workspace() {
         <div className={styles.result}>
           <ResultPanel
             state={state}
-            canSubmit={canSubmit}
-            onRetry={handleSubmit}
-            onFormat={handleFormat}
-            onEdit={() => {
+            onRetry={() => {
+              if (state.status === "success" && state.result.activity.manualRevision) {
+                setConfirmRetry(true);
+              } else retry();
+            }}
+            onEditOriginal={() => {
               setStep("Atividade");
               openEditor();
             }}
+            onEdit={() => setIsResultEditorOpen(true)}
+            onReviewChange={setReviewed}
             onCopy={() => void handleCopy()}
             onExport={(format) => void handleExport(format)}
             exporting={exporting}
@@ -200,10 +211,13 @@ export function Workspace() {
           busy={isLoading || isImporting}
           canContinue={canSubmit}
           maxChars={MAX_INPUT_CHARS}
+          importWarningsId={importState.status === "success" && importState.warnings.length
+            ? importWarningsId : undefined}
           importControl={
             <DocumentImport
               disabled={isLoading || isImporting}
               state={importState}
+              warningsId={importWarningsId}
               onFile={handleFile}
             />
           }
@@ -214,9 +228,16 @@ export function Workspace() {
         open={isConsentOpen}
         onCancel={() => setIsConsentOpen(false)}
         onConfirm={handleConsentConfirm}
-        onPrivacyNavigate={() => {
-          setIsConsentOpen(false);
-          setIsEditorOpen(false);
+      />
+      <ConfirmDialog
+        open={confirmRetry}
+        title="Tentar adaptar com IA?"
+        message="Se a IA responder, a nova sugestão substituirá a folha que você revisou. Se a tentativa falhar, sua revisão será mantida."
+        confirmLabel="Tentar IA novamente"
+        onCancel={() => setConfirmRetry(false)}
+        onConfirm={() => {
+          setConfirmRetry(false);
+          retry();
         }}
       />
       <ConfirmDialog
@@ -238,6 +259,23 @@ export function Workspace() {
           setPendingFile(null);
         }}
       />
+
+      {isResultEditorOpen && state.status === "success" && (
+        <ResultEditor
+          open
+          activity={state.result.activity}
+          guide={state.result.formattedOnly ? {
+            profileId: state.result.profile.id,
+            original: state.original,
+          } : undefined}
+          onClose={() => setIsResultEditorOpen(false)}
+          onSave={(activity) => {
+            updateActivity(activity);
+            setIsResultEditorOpen(false);
+            showToast("success", "Alterações salvas no resultado.");
+          }}
+        />
+      )}
     </>
   );
 }

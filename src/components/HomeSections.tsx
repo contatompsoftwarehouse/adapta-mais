@@ -77,7 +77,7 @@ function ActivityExample() {
           Confira como a formatação pode deixar o texto e as questões mais fáceis de
           acompanhar.
         </p>
-        <ul className={styles.exampleList}>
+        <ul className={styles.exampleList} role="list">
           <li>
             <Icon name="check" /> Copie o resultado como texto
           </li>
@@ -188,7 +188,7 @@ export function HomeOverview({
         <div className={styles.sectionHeading}>
           <h2 id="workflow-title">Como funciona</h2>
         </div>
-        <ol className={styles.steps}>
+        <ol className={styles.steps} role="list">
           {steps.map(({ icon, title, text }) => (
             <li key={title}>
               <span className={styles.stepIcon}>

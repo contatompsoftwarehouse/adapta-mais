@@ -1,33 +1,34 @@
 import type { AdaptedActivity } from "./activity";
-import { optionLetter } from "./activity-outline";
-import { stripEmphasis } from "./rich-text";
+import { activityOutline, type ActivityBlock } from "./activity-outline";
+import { activityTextSegments, stripEmphasis } from "./rich-text";
+
+export function activityTitle(activity: AdaptedActivity, formattedOnly = false): string {
+  return formattedOnly ? activity.title : stripEmphasis(activity.title);
+}
 
 export function activityToPlainText(
   activity: AdaptedActivity,
   formattedOnly = false,
 ): string {
-  const plain = formattedOnly ? (text: string) => text : stripEmphasis;
-  const blocks: string[] = [plain(activity.title)];
-
-  if (activity.passage.length > 0) {
-    blocks.push(activity.passage.map(plain).join("\n\n"));
-  }
-
-  if (activity.instructions.length > 0) {
-    const steps = activity.instructions.map(
-      (instruction, index) => `${index + 1}. ${plain(instruction)}`,
-    );
-    blocks.push(["O que fazer", ...steps].join("\n"));
-  }
-
-  const questions = activity.questions.map((question) => {
-    const lines = [`${question.number}) ${plain(question.statement)}`];
-    question.options?.forEach((option, index) => {
-      lines.push(`   ${optionLetter(index)}) ${plain(option)}`);
-    });
-    return lines.join("\n");
-  });
-  if (questions.length) blocks.push(["Questões", ...questions].join("\n\n"));
-
-  return blocks.join("\n\n");
+  let previous: ActivityBlock["kind"] | undefined;
+  return activityOutline(activity)
+    .map(({ kind, text, prefix, literal }) => {
+      if (kind === "title") {
+        previous = kind;
+        return activityTitle(activity, formattedOnly);
+      }
+      const separator =
+        kind === "option" || (kind === "step" && previous === "step") ? "\n" : "\n\n";
+      previous = kind;
+      const content = activityTextSegments(text, {
+        formattedOnly,
+        literal,
+        highlightWords: kind === "paragraph" ? activity.highlightWords : undefined,
+      })
+        .map((segment) => segment.text)
+        .join("");
+      const label = prefix ? `${prefix} ` : "";
+      return separator + (kind === "option" ? "   " : "") + label + content;
+    })
+    .join("");
 }

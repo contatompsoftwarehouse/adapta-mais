@@ -4,6 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -26,12 +28,77 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const MAX_VISIBLE = 3;
-const DURATION_MS: Record<ToastKind, number> = { success: 5000, info: 5000, error: 8000 };
+const DURATION_MS = 5000;
 const KIND_LABEL: Record<ToastKind, string> = {
   success: "Sucesso",
   error: "Erro",
   info: "Aviso",
 };
+
+function ToastNotice({
+  toast,
+  dismiss,
+}: {
+  toast: Toast;
+  dismiss: (id: number) => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const messageId = useId();
+
+  useEffect(() => {
+    if (hovered || focused || toast.kind === "error") return;
+    const timer = window.setTimeout(() => dismiss(toast.id), DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [dismiss, focused, hovered, toast.id, toast.kind]);
+
+  return (
+    <div
+      className={`${styles.toast} ${styles[toast.kind]}`}
+      data-toast-id={toast.id}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => {
+        setFocused(true);
+        if (event.relatedTarget instanceof HTMLElement)
+          previousFocus.current = event.relatedTarget;
+      }}
+      onBlur={() => setFocused(false)}
+    >
+      <p className={styles.message} id={messageId}>
+        <span className="visually-hidden">{KIND_LABEL[toast.kind]}: </span>
+        {toast.message}
+      </p>
+      <button
+        type="button"
+        className={styles.close}
+        aria-label="Dispensar aviso"
+        aria-describedby={messageId}
+        onClick={() => {
+          if (previousFocus.current?.isConnected) previousFocus.current.focus();
+          dismiss(toast.id);
+        }}
+      >
+        <svg
+          viewBox="0 0 16 16"
+          width="14"
+          height="14"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M3 3l10 10M13 3 3 13"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+}
 
 export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
@@ -41,44 +108,35 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const showToast = useCallback(
-    (kind: ToastKind, message: string) => {
-      const id = nextId.current++;
-      setToasts((current) => [...current.slice(-(MAX_VISIBLE - 1)), { id, kind, message }]);
-      window.setTimeout(() => dismiss(id), DURATION_MS[kind]);
-    },
-    [dismiss],
-  );
+  const showToast = useCallback((kind: ToastKind, message: string) => {
+    const id = nextId.current++;
+    const focusedId =
+      document.activeElement?.closest<HTMLElement>("[data-toast-id]")?.dataset.toastId;
+    setToasts((current) => {
+      const next = [...current, { id, kind, message }];
+      if (next.length > MAX_VISIBLE) {
+        next.splice(
+          next.findIndex((toast) => String(toast.id) !== focusedId),
+          1,
+        );
+      }
+      return next;
+    });
+  }, []);
 
   const value = useMemo(() => ({ showToast }), [showToast]);
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className={styles.region} aria-live="polite">
+      <div
+        className={styles.region}
+        aria-live="polite"
+        aria-relevant="additions text"
+        data-toast-visible={toasts.length ? "" : undefined}
+      >
         {toasts.map((toast) => (
-          <div key={toast.id} className={`${styles.toast} ${styles[toast.kind]}`}>
-            <p className={styles.message}>
-              <span className="visually-hidden">{KIND_LABEL[toast.kind]}: </span>
-              {toast.message}
-            </p>
-            <button
-              type="button"
-              className={styles.close}
-              onClick={() => dismiss(toast.id)}
-              aria-label="Dispensar aviso"
-            >
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                <path
-                  d="M3 3l10 10M13 3 3 13"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          </div>
+          <ToastNotice key={toast.id} toast={toast} dismiss={dismiss} />
         ))}
       </div>
     </ToastContext.Provider>

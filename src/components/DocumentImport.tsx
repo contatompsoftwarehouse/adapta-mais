@@ -8,6 +8,7 @@ import styles from "./DocumentImport.module.css";
 interface DocumentImportProps {
   readonly disabled: boolean;
   readonly state: ImportState;
+  readonly warningsId: string;
   readonly onFile: (file: File) => void;
 }
 
@@ -15,7 +16,7 @@ function hasFile(event: DragEvent) {
   return event.dataTransfer.types.includes("Files");
 }
 
-export function DocumentImport({ disabled, state, onFile }: DocumentImportProps) {
+export function DocumentImport({ disabled, state, onFile, warningsId }: DocumentImportProps) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [multipleFiles, setMultipleFiles] = useState(false);
@@ -95,16 +96,18 @@ export function DocumentImport({ disabled, state, onFile }: DocumentImportProps)
         </p>
       )}
       {state.status === "success" && state.warnings.length > 0 && (
-        <div className={styles.warnings}>
-          <p>
-            <strong>Pontos de atenção da importação</strong>
+        <section className={styles.warnings} id={warningsId} tabIndex={-1}
+          aria-labelledby={`${warningsId}-title`}>
+          <h4 id={`${warningsId}-title`}>Pontos de atenção da importação</h4>
+          <p id={`${warningsId}-summary`}>
+            Compare os avisos com o documento original antes de continuar.
           </p>
           <ul>
             {state.warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </div>
   );

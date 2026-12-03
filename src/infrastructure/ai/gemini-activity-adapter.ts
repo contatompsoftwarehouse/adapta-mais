@@ -1,10 +1,8 @@
 import type { AdaptedActivity } from "@/core/domain/activity";
-import {
-  findSourceQuestions,
-  OPTION_PATTERN,
-  QUESTION_PATTERN,
-} from "@/core/domain/activity-patterns";
+import { matchOption, QUESTION_PATTERN, sourceActivityStructure } from "@/core/domain/activity-patterns";
+import { customOptionLabels } from "@/core/domain/activity-outline";
 import { activitySchema } from "@/core/domain/activity-schema";
+import { activityValues } from "@/core/domain/activity-values";
 import { AiProviderError } from "@/core/domain/errors";
 import {
   convertMarkdownBold,
@@ -64,12 +62,18 @@ function cleanText(text: string, highlight = false): string {
   return highlight ? limitEmphasis(cleaned) : stripEmphasis(cleaned);
 }
 
+function comparableOption(text: string) {
+  return text.normalize("NFC").trim().replace(/\s+/gu, " ");
+}
+
 function parseAdaptation(
   json: string,
   input: Parameters<ActivityAdapter["adapt"]>[0],
 ): AdaptedActivity {
   if (json.length > 90_000) throw new AiProviderError();
   const data = aiAdaptedActivitySchema.parse(JSON.parse(json));
+  const { questions: source } = sourceActivityStructure(input.sourceText);
+  if (source.length && source.length !== data.questions.length) throw new AiProviderError();
   const clean = (text: string) =>
     cleanText(text, input.profile.content.highlightKeywords);
   const activity = activitySchema.parse({
@@ -78,17 +82,36 @@ function parseAdaptation(
     instructions: data.instructions.map((text) =>
       clean(text.replace(QUESTION_PATTERN, "$2")),
     ),
-    questions: data.questions.map((question) => ({
-      number: question.number,
-      statement: clean(question.statement.replace(QUESTION_PATTERN, "$2")),
-      ...(question.options?.length
-        ? {
-            options: question.options.map((option) =>
-              clean(option.replace(OPTION_PATTERN, "$2")),
-            ),
-          }
-        : {}),
-    })),
+    questions: data.questions.map((question, index) => {
+      const original = source[index];
+      const candidates = question.options ?? [];
+      if (original && (original.number !== question.number || original.options.length !== candidates.length))
+        throw new AiProviderError();
+
+      const options = candidates.map((candidate, optionIndex) => {
+        const originalOption = original?.options[optionIndex];
+        const text = candidate.trim();
+        const prefixed = matchOption(text);
+        if (!originalOption) return clean(prefixed?.text ?? text);
+        const expected = comparableOption(originalOption.text);
+        const matches = (value: string) =>
+          comparableOption(value) === expected || comparableOption(stripEmphasis(convertMarkdownBold(value))) === expected;
+        if (!matches(text) && !(prefixed && prefixed.label.toLowerCase() === originalOption.label.toLowerCase() && matches(prefixed.text)))
+          throw new AiProviderError();
+        return originalOption.text;
+      });
+      const labels = original && customOptionLabels(original.options.map(({ label }) => label));
+      const statement = clean(question.statement.replace(QUESTION_PATTERN, "$2"));
+      if (original && activityValues(original.statement).sort().join("|") !== activityValues(statement).sort().join("|"))
+        throw new AiProviderError();
+      return {
+        number: question.number,
+        statement,
+        ...(options.length ? { options } : {}),
+        ...(original && options.length ? { literalOptions: true } : {}),
+        ...(labels ? { optionLabels: labels } : {}),
+      };
+    }),
     teacherNotes:
       (data.teacherNotes && cleanText(data.teacherNotes)) ||
       "A linguagem e a organização foram ajustadas ao perfil escolhido. Compare o resultado com a atividade original.",
@@ -102,23 +125,17 @@ function parseAdaptation(
     throw new AiProviderError();
   }
 
-  const source = findSourceQuestions(input.sourceText);
-  const outputNumbers = new Set(activity.questions.map(({ number }) => number));
-  if (!source.length && outputNumbers.size !== activity.questions.length)
+  const outputNumbers = activity.questions.map(({ number }) => number);
+  if (new Set(outputNumbers).size !== outputNumbers.length)
     throw new AiProviderError();
   if (
-    source.length &&
-    (source.length !== activity.questions.length ||
-      source.some((question, index) => {
-        const adapted = activity.questions[index];
-        return (
-          question.number !== adapted.number ||
-          question.options.length !== (adapted.options?.length ?? 0)
-        );
-      }))
+    activity.questions.some(
+      ({ options, statement }) =>
+        !statement.trim() ||
+        options?.some((option) => !option.trim()),
+    )
   )
     throw new AiProviderError();
-
   const originalMarkers = input.sourceText.match(MARKERS) ?? [];
   const adaptedText = [
     activity.title,

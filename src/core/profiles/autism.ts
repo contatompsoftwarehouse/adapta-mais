@@ -25,7 +25,7 @@ export const autismProfile: LearningProfile = {
     fontFamily: "Arial",
     fontSizePt: 12,
     lineSpacing: 1.5,
-    backgroundHex: "#F4F6F8",
+    backgroundHex: "#FFFFFF",
     textHex: "#222222",
     alignment: "left",
   },

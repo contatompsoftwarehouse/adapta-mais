@@ -1,4 +1,5 @@
-import { findSourceQuestions } from "../domain/activity-patterns";
+import { sourceActivityStructure } from "../domain/activity-patterns";
+import { optionLetter } from "../domain/activity-outline";
 import {
   MAX_INPUT_CHARS,
   MAX_UPLOAD_BYTES,
@@ -22,7 +23,7 @@ export interface ExtractedDocument extends DocumentReadResult {
 
 function qualityWarnings(text: string): string[] {
   const warnings: string[] = [];
-  const questions = findSourceQuestions(text);
+  const { questions } = sourceActivityStructure(text);
   if (
     questions.some(
       (question, index) =>
@@ -35,7 +36,7 @@ function qualityWarnings(text: string): string[] {
   }
   if (
     questions.some(({ options }) =>
-      options.some((option, index) => option.charCodeAt(0) !== 97 + index),
+      options.some(({ label }, index) => label.toLowerCase() !== optionLetter(index)),
     )
   ) {
     warnings.push(

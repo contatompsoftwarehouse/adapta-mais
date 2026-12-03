@@ -19,6 +19,7 @@ interface ActivityFormProps {
   readonly onClear: () => void;
   readonly onFormat: () => void;
   readonly importControl: ReactNode;
+  readonly importWarningsId?: string;
   readonly busy: boolean;
   readonly canContinue: boolean;
   readonly maxChars: number;
@@ -50,6 +51,7 @@ export function ActivityForm({
   onClear,
   onFormat,
   importControl,
+  importWarningsId,
   busy,
   canContinue,
   maxChars,
@@ -80,7 +82,7 @@ export function ActivityForm({
       aria-labelledby="activity-step-title"
       onSubmit={handleSubmit}
     >
-      <ol className={styles.steps} aria-label="Etapas da adaptação">
+      <ol className={styles.steps} role="list" aria-label="Etapas da adaptação">
         {steps.map((item, index) => {
           const current = item === step;
           const complete = index < position;
@@ -124,7 +126,7 @@ export function ActivityForm({
                 value={text}
                 onChange={(event) => onTextChange(event.target.value)}
                 placeholder="Cole o texto e as questões da atividade."
-                aria-describedby="activity-hint activity-counter"
+                aria-describedby={`activity-hint activity-counter${importWarningsId ? ` ${importWarningsId}-summary` : ""}`}
                 aria-invalid={excess > 0}
                 disabled={busy}
               />
@@ -138,7 +140,13 @@ export function ActivityForm({
                     ? `${numberFormat.format(excess)} caracteres acima do limite`
                     : `${numberFormat.format(text.length)} de ${numberFormat.format(maxChars)} caracteres`}
                 </p>
+                {importWarningsId && (
+                  <a href={`#${importWarningsId}`}>Ver avisos da importação</a>
+                )}
               </div>
+              <p className="visually-hidden" role="status">
+                {excess > 0 ? `A atividade excede o limite de ${numberFormat.format(maxChars)} caracteres. Reduza o texto para continuar.` : ""}
+              </p>
             </div>
           </>
         )}

@@ -75,13 +75,14 @@ async function requestExport(
   format: ExportFormat,
   fallback: string,
 ) {
+  const { title, passage, instructions, questions, highlightWords } = result.activity;
   const response = await requestDocument(
     "/api/export",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        activity: result.activity,
+        activity: { title, passage, instructions, questions, highlightWords },
         profileId: result.profile.id,
         format,
         formattedOnly: result.formattedOnly,

@@ -10,6 +10,8 @@ export interface AdaptedQuestion {
   readonly number: number;
   readonly statement: string;
   readonly options?: readonly string[];
+  readonly optionLabels?: readonly string[];
+  readonly literalOptions?: boolean;
 }
 
 export interface AdaptedActivity {
@@ -18,4 +20,6 @@ export interface AdaptedActivity {
   readonly instructions: readonly string[];
   readonly questions: readonly AdaptedQuestion[];
   readonly teacherNotes?: string;
+  readonly highlightWords?: readonly string[];
+  readonly manualRevision?: boolean;
 }

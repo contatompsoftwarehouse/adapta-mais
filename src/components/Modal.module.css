@@ -25,11 +25,9 @@
 
 @keyframes pop {
   from {
-    opacity: 0;
     transform: translateY(8px) scale(0.99);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -45,6 +43,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+  flex-shrink: 0;
   padding: clamp(1rem, 4vw, 1.5rem);
   border-bottom: 1px solid #e0e8e3;
   background: #f8faf8;
@@ -57,19 +56,32 @@
   letter-spacing: -0.025em;
 }
 
-.title:focus {
-  outline: none;
-}
-
 .description {
   margin: 0.4rem 0 0;
   color: var(--color-ink-soft);
 }
 
 .body {
+  min-height: 0;
   overflow-y: auto;
+  scroll-padding-block: 0.75rem;
   overscroll-behavior: contain;
   padding: clamp(1rem, 4vw, 1.5rem);
+}
+
+@media (max-height: 360px) {
+  .header {
+    padding-block: 0.5rem;
+  }
+
+  .content {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .body {
+    overflow: visible;
+  }
 }
 
 .close {

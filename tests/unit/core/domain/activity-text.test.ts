@@ -8,7 +8,11 @@ describe("activityToPlainText", () => {
       passage: ["O Sol aquece a água."],
       instructions: ["Leia o texto."],
       questions: [
-        { number: 1, statement: "Qual é o [[processo]]?", options: ["Evaporação", "Condensação"] },
+        {
+          number: 1,
+          statement: "Qual é o [[processo]]?",
+          options: ["Evaporação", "Condensação"],
+        },
         { number: 2, statement: "Explique." },
       ],
     });
@@ -17,8 +21,8 @@ describe("activityToPlainText", () => {
       [
         "Ciclo da água",
         "O Sol aquece a água.",
-        "O que fazer\n1. Leia o texto.",
-        "Questões\n\n1) Qual é o processo?\n   a) Evaporação\n   b) Condensação\n\n2) Explique.",
+        "1. Leia o texto.",
+        "1) Qual é o processo?\n   a) Evaporação\n   b) Condensação\n\n2) Explique.",
       ].join("\n\n"),
     );
   });
@@ -33,5 +37,21 @@ describe("activityToPlainText", () => {
 
     expect(text).not.toContain("O que fazer");
     expect(text).toContain("1) Quanto é 2 + 2?");
+  });
+
+  it("preserva marcações literais quando a folha aplica destaques selecionados no texto", () => {
+    const activity = {
+      title: "O título [[original]]",
+      passage: ["A palavra [[literal]] vem do original."],
+      highlightWords: ["palavra"],
+      instructions: ["[[Leia]] o texto."],
+      questions: [],
+    };
+    expect(activityToPlainText(activity)).toBe(
+      "O título original\n\nA palavra [[literal]] vem do original.\n\n1. Leia o texto.",
+    );
+    expect(activityToPlainText(activity, true)).toBe(
+      "O título [[original]]\n\nA palavra [[literal]] vem do original.\n\n1. [[Leia]] o texto.",
+    );
   });
 });

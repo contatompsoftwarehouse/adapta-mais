@@ -11,12 +11,17 @@ import {
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { Document as Pdf, Page, Text, renderToBuffer } from "@react-pdf/renderer";
+import { extractText } from "unpdf";
 import { POST as adapt } from "@/app/api/adapt/route";
 import { POST as exportFile } from "@/app/api/export/route";
 import { POST as extract } from "@/app/api/extract/route";
 import { MAX_UPLOAD_BYTES } from "@/core/domain/activity-limits";
+import { activityToPlainText } from "@/core/domain/activity-text";
+import { LEARNING_PROFILE_IDS } from "@/core/domain/learning-profile";
 import { formatActivity } from "@/core/domain/format-activity";
 import { DOCX_MIME_TYPE } from "@/core/domain/document-type";
+import { readDocxParts } from "@/infrastructure/documents/readers/docx-archive";
+import { DocxReader } from "@/infrastructure/documents/readers/docx-reader";
 
 const url = "http://localhost";
 const original =
@@ -55,6 +60,53 @@ async function pdfBytes(pageCount: number, text?: string, userPassword?: string)
 }
 
 describe("fluxos de atividade", () => {
+  it.each(LEARNING_PROFILE_IDS)("preserva a mesma folha em PDF e Word para o perfil %s", async (profileId) => {
+    const reviewed = {
+      title: "Números e [[símbolos]]",
+      passage: ["Funções f: ℝ → ℝ e conjuntos A ⊆ B."],
+      instructions: ["[[Calcule]] 3 × 4.\nConfira se 12 ≥ 10.", "Compare √9 e π."],
+      questions: [
+        { number: 9_999, statement: "Qual é o [[resultado]]?", options: ["x² − 1", "[[-1]]\nou +1"], optionLabels: ["A", "WW"], literalOptions: true },
+        { number: 0, statement: "Explique por que 7 ∉ A." },
+      ],
+      teacherNotes: "Lembrete para o professor",
+    };
+    const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+    const expected = normalize(activityToPlainText(reviewed));
+    for (const format of ["pdf", "docx"] as const) {
+      const response = await exportFile(jsonRequest("/api/export", { activity: reviewed, profileId, format }));
+      expect(response.status).toBe(200);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const { text } = format === "pdf"
+        ? await extractText(bytes, { mergePages: true })
+        : await new DocxReader().read(bytes);
+      expect(normalize(text)).toBe(expected);
+    }
+  });
+
+  it("exporta o conteúdo e os destaques sem cabeçalho ou rodapé do aplicativo", async () => {
+    const reviewed = { ...activity, manualRevision: true, highlightWords: ["água"] };
+    const request = { activity: reviewed, profileId: "dyslexia", formattedOnly: true };
+    const pdf = await exportFile(jsonRequest("/api/export", { ...request, format: "pdf" }));
+    expect(pdf.status).toBe(200);
+    const { text } = await extractText(new Uint8Array(await pdf.arrayBuffer()), { mergePages: true });
+    expect(text).toContain(reviewed.title);
+    expect(text).not.toMatch(/Adapta\+|Revisada sem IA|Revise esta sugestão|Página \d+/i);
+
+    const word = await exportFile(jsonRequest("/api/export", { ...request, format: "docx" }));
+    expect(word.status).toBe(200);
+    const parts = await readDocxParts(new Uint8Array(await word.arrayBuffer()));
+    const document = parts.get("word/document.xml");
+    expect(document).not.toMatch(/<w:(?:headerReference|footerReference)\b/);
+    expect(document).toContain('<w:pgMar w:top="800"');
+    expect(document).toContain("<w:pBdr>");
+    expect(document).toContain('<w:outlineLvl w:val="0"');
+    expect(parts.get("word/styles.xml")).toContain('<w:lang w:val="pt-BR"');
+    const runs = document?.match(/<w:r>[\s\S]*?<\/w:r>/gu) ?? [];
+    expect(runs.find((run) => run.includes(">água</w:t>"))).toMatch(/<w:b[ />]/u);
+    expect(document).not.toContain("[[água]]");
+  });
+
   it("aplica os limites de páginas e distingue PDF protegido de PDF sem texto", async () => {
     const noText = await extract(fileRequest(await pdfBytes(1), "escaneado.pdf"));
     expect(noText.status).toBe(422);
@@ -76,6 +128,35 @@ describe("fluxos de atividade", () => {
     );
     expect(response.status).toBe(400);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("exporta todas as linhas de uma questão longa e rotula a 27ª alternativa", async () => {
+    const lines = Array.from({ length: 70 }, (_, index) => `Linha da questão ${index + 1}.`);
+    const longActivity = {
+      ...activity,
+      questions: [{
+        number: 1,
+        statement: lines.join("\n"),
+        options: Array.from({ length: 27 }, (_, index) => `Alternativa ${index + 1}`),
+      }],
+    };
+    for (const format of ["pdf", "docx"] as const) {
+      const exported = await exportFile(jsonRequest("/api/export", {
+        activity: longActivity,
+        profileId: "dyslexia",
+        format,
+        formattedOnly: true,
+      }));
+      expect(exported.status).toBe(200);
+      const bytes = new Uint8Array(await exported.arrayBuffer());
+      const document = format === "pdf"
+        ? await extractText(bytes, { mergePages: true })
+        : await new DocxReader().read(bytes);
+      if ("totalPages" in document) expect(document.totalPages).toBeGreaterThan(1);
+      const { text } = document;
+      for (const line of lines) expect(text).toContain(line);
+      expect(text).toMatch(/aa\)\s*Alternativa 27/);
+    }
   });
 
   it.each([
