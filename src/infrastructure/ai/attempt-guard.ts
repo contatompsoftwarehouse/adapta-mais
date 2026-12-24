@@ -39,11 +39,12 @@ export function createAttemptGuard(limits: Limits) {
       );
     }
     if (decision.retryAfter) throw new AiQuotaError(decision.retryAfter);
-    console.info({
-      event: "ai.usage",
-      attempts: decision.attempts,
-      reservedCents: decision.reservedCents,
-    });
+    if (process.env.AI_METRICS !== "false")
+      console.info({
+        event: "ai.usage",
+        attempts: decision.attempts,
+        reservedCents: decision.reservedCents,
+      });
     if (decision.alert) console.warn("[AI_QUOTA_80_PERCENT]");
   };
 }

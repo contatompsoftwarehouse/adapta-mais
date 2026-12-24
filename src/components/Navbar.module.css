@@ -109,9 +109,7 @@
     box-shadow: 0 2px 14px #163d3209;
     background: rgb(253 252 247 / 96%);
   }
-  .homeLink {
-    display: none;
-  }
+
   .link {
     padding-inline: 0.55rem;
     font-size: 0.9375rem;
@@ -120,5 +118,39 @@
     font-size: 0.875rem;
     padding-inline: 0.9rem;
     border-radius: 0.8rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand action" "navigation navigation";
+  }
+
+  .brand {
+    grid-area: brand;
+  }
+  .action {
+    grid-area: action;
+  }
+  .inner nav {
+    grid-area: navigation;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .link {
+    justify-content: center;
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 430px), (max-height: 480px) {
+  .header {
+    position: static;
   }
 }

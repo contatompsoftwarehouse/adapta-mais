@@ -20,8 +20,7 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <Modal open={open} onClose={onCancel} title={title}>
-      <p className={styles.message}>{message}</p>
+    <Modal open={open} onClose={onCancel} title={title} description={message}>
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onCancel}>
           Cancelar

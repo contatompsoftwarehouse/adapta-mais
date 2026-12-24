@@ -39,8 +39,14 @@
 }
 
 .warnings p,
+.warnings h4,
 .warnings ul {
   margin: 0;
+}
+
+.warnings h4 {
+  font: inherit;
+  font-weight: 700;
 }
 
 .warnings ul {

@@ -74,12 +74,17 @@ test("erro, novo consentimento, comparação, edição e limpeza", async ({ page
   expect(calls).toBe(0);
   await confirm(page);
   await expect(page.getByText("IA indisponível.")).toBeVisible();
-  await page.getByRole("button", { name: "Tentar novamente" }).click();
+  await page.getByRole("button", { name: "Tentar IA novamente" }).click();
   expect(calls).toBe(1);
   await confirm(page);
-  await page.getByText("Comparar com a atividade original").click();
+  await expect(page.getByRole("region", { name: "Texto original" })).toContainText(
+    original,
+  );
+  await expect(
+    page.getByRole("checkbox", { name: /Conferi o texto adaptado/ }),
+  ).not.toBeChecked();
   await expect(page.getByText(original, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Editar atividade" }).click();
+  await page.getByRole("button", { name: "Editar texto original" }).click();
   await expect(page.locator("textarea")).toHaveValue(original);
   await page.getByRole("button", { name: "Limpar texto" }).click();
   await page

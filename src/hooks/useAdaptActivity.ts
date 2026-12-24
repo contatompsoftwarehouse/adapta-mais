@@ -5,14 +5,34 @@ import { formatActivity } from "@/core/domain/format-activity";
 import { getProfile } from "@/core/profiles";
 import { AdaptApiError, requestAdaptation } from "@/client/adapt-api";
 import type { AdaptRequest, AdaptResult } from "@/client/adapt-api";
+import type { AdaptedActivity } from "@/core/domain/activity";
 
 export type AdaptState =
-  | { readonly status: "idle" }
-  | { readonly status: "loading" }
-  | { readonly status: "success"; readonly result: AdaptResult }
-  | { readonly status: "error"; readonly message: string };
+  { readonly status: "idle" } | { readonly status: "loading" } | ReadyActivity;
 
-const UNEXPECTED_ERROR = "Ocorreu um erro inesperado. Tente novamente.";
+interface ReadyActivity {
+  readonly status: "success";
+  readonly result: AdaptResult;
+  readonly original: string;
+  readonly reviewed: boolean;
+  readonly fallbackMessage?: string;
+  readonly retrying?: boolean;
+}
+
+type FormatRequest = Pick<AdaptRequest, "text" | "profileId">;
+
+function formatLocally({ text, profileId }: FormatRequest): ReadyActivity {
+  return {
+    status: "success",
+    original: text,
+    reviewed: true,
+    result: {
+      activity: formatActivity(text),
+      profile: getProfile(profileId),
+      formattedOnly: true,
+    },
+  };
+}
 
 export function useAdaptActivity() {
   const [state, setState] = useState<AdaptState>({ status: "idle" });
@@ -20,33 +40,45 @@ export function useAdaptActivity() {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  const adapt = useCallback(async (request: AdaptRequest) => {
+  const adapt = useCallback(async (request: AdaptRequest, previous?: ReadyActivity) => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
 
-    setState({ status: "loading" });
+    setState(previous ? { ...previous, retrying: true } : { status: "loading" });
 
     try {
       const result = await requestAdaptation(request, controller.signal);
-      if (!controller.signal.aborted) setState({ status: "success", result });
+      if (!controller.signal.aborted)
+        setState({ status: "success", result, original: request.text, reviewed: false });
     } catch (error) {
       if (controller.signal.aborted) return;
-      const message = error instanceof AdaptApiError ? error.message : UNEXPECTED_ERROR;
-      setState({ status: "error", message });
+      setState({
+        ...(previous ?? formatLocally(request)),
+        retrying: false,
+        fallbackMessage:
+          error instanceof AdaptApiError
+            ? error.message
+            : "Não foi possível obter uma resposta da IA.",
+      });
     }
   }, []);
 
-  function format({ text, profileId }: Pick<AdaptRequest, "text" | "profileId">) {
+  function format(request: FormatRequest) {
     controllerRef.current?.abort();
-    setState({
-      status: "success",
-      result: {
-        activity: formatActivity(text),
-        profile: getProfile(profileId),
-        formattedOnly: true,
+    setState(formatLocally(request));
+  }
+
+  function retry() {
+    if (state.status !== "success" || !state.fallbackMessage || state.retrying) return;
+    void adapt(
+      {
+        text: state.original,
+        profileId: state.result.profile.id,
+        confirmedNoPersonalData: true,
       },
-    });
+      state,
+    );
   }
 
   function reset() {
@@ -54,5 +86,23 @@ export function useAdaptActivity() {
     setState({ status: "idle" });
   }
 
-  return { state, adapt, format, reset };
+  function updateActivity(activity: AdaptedActivity) {
+    setState((current) =>
+      current.status === "success"
+        ? {
+            ...current,
+            result: { ...current.result, activity },
+            reviewed: Boolean(current.result.formattedOnly),
+          }
+        : current,
+    );
+  }
+
+  function setReviewed(reviewed: boolean) {
+    setState((current) =>
+      current.status === "success" ? { ...current, reviewed } : current,
+    );
+  }
+
+  return { state, adapt, format, retry, reset, updateActivity, setReviewed };
 }

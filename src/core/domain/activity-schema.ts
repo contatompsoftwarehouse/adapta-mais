@@ -20,10 +20,16 @@ export const activitySchema = z.object({
         number: z.number().int().nonnegative().max(9_999),
         statement: line,
         options: z.array(line).max(200).optional(),
-      }),
+        optionLabels: z.array(z.string().regex(/^[a-z]{1,2}$/i)).max(200).optional(),
+        literalOptions: z.boolean().optional(),
+      }).refine((question) =>
+        question.optionLabels === undefined || question.optionLabels.length === question.options?.length,
+      ),
     )
     .max(2_000),
   teacherNotes: line.optional(),
+  highlightWords: z.array(z.string().min(1).max(80)).max(12).optional(),
+  manualRevision: z.boolean().optional(),
 });
 
 export const visualRulesSchema = z.object({

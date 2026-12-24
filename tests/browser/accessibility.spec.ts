@@ -33,6 +33,12 @@ async function audit(page: Page, screen: string) {
 test("navegação por teclado, consentimento e recuperação", async ({ page }) => {
   test.setTimeout(150000);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/adapt", (route) =>
+    route.fulfill({
+      status: 429,
+      json: { error: { message: "Limite de uso atingido." } },
+    }),
+  );
   await page.goto("/");
   await audit(page, "Início");
   const start = page
@@ -67,11 +73,16 @@ test("navegação por teclado, consentimento e recuperação", async ({ page }) 
   await page.getByRole("checkbox").press("Space");
   await send.press("Enter");
   await expect(
-    page.getByRole("alert").filter({ hasText: "Seu texto foi mantido" }),
+    page.getByRole("status").filter({ hasText: "Sua folha está disponível sem IA." }),
   ).toBeVisible();
-  await audit(page, "Erro");
-  await page.getByRole("button", { name: "Só formatar" }).press("Enter");
+  await audit(page, "Recuperação sem IA");
+  await expect(page.getByRole("button", { name: "Baixar PDF" })).toBeEnabled();
   await expect(page.locator("#result-heading")).toBeFocused();
+  await page.getByRole("button", { name: "Editar texto original" }).press("Enter");
+  await next.press("Enter");
+  await next.press("Enter");
+  await page.getByRole("button", { name: "Só formatar" }).press("Enter");
+  await expect(page.locator("#fallback-status")).toHaveCount(0);
   await audit(page, "Resultado");
   await page.goto("/saiba-mais");
   await audit(page, "Saiba mais");

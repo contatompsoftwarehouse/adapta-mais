@@ -1,7 +1,7 @@
 "use client";
 
-import { ExternalLink } from "./ExternalLink";
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useId, useState, type FormEvent } from "react";
 import { Button } from "./Button";
 import styles from "./ConsentDialog.module.css";
 import { Modal } from "./Modal";
@@ -14,6 +14,7 @@ interface ConsentDialogProps {
 
 function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) {
   const [checked, setChecked] = useState(false);
+  const noticeId = useId();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,7 +23,7 @@ function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) 
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <p className={styles.text}>
+      <p className={styles.text} id={noticeId}>
         A adaptação envia o texto revisado a um serviço externo de IA. O Google Gemini é o
         provedor principal, e a OpenAI pode receber o texto quando estiver configurada
         como reserva. No plano gratuito do Gemini, o conteúdo pode ser analisado por
@@ -33,6 +34,8 @@ function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) 
         <input
           type="checkbox"
           className={styles.checkbox}
+          data-initial-focus
+          aria-describedby={noticeId}
           checked={checked}
           onChange={(event) => setChecked(event.target.checked)}
         />
@@ -43,9 +46,9 @@ function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) 
       </label>
 
       <p className={styles.link}>
-        <ExternalLink href="/saiba-mais#privacidade">
-          Entenda como os dados são tratados
-        </ExternalLink>
+        <Link href="/saiba-mais#privacidade" target="_blank" rel="noopener noreferrer">
+          Entenda como os dados são tratados (nova aba)
+        </Link>
       </p>
 
       <div className={styles.actions}>

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import styles from "./Modal.module.css";
 
 interface ModalProps {
@@ -12,24 +19,90 @@ interface ModalProps {
   readonly children: ReactNode;
 }
 
+function tabStops(dialog: HTMLDialogElement) {
+  const elements = Array.from(
+    dialog.querySelectorAll<HTMLElement>(
+      "a[href], button, input, select, textarea, summary, [tabindex]",
+    ),
+  ).filter(
+    (element) =>
+      (element.tabIndex >= 0 || element.matches("summary:not([tabindex])")) &&
+      !element.matches(":disabled") &&
+      !element.closest("[inert]") &&
+      element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility === "visible",
+  );
+  return elements.filter((element) => {
+    if (
+      !(element instanceof HTMLInputElement) ||
+      element.type !== "radio" ||
+      !element.name
+    )
+      return true;
+    const group = elements.filter(
+      (candidate): candidate is HTMLInputElement =>
+        candidate instanceof HTMLInputElement &&
+        candidate.type === "radio" &&
+        candidate.name === element.name &&
+        candidate.form === element.form,
+    );
+    return element === (group.find((candidate) => candidate.checked) ?? group[0]);
+  });
+}
+
 export function Modal({ open, onClose, title, description, wide, children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      titleRef.current?.focus();
-    }
-    if (!open && dialog.open) dialog.close();
+    if (!open || !dialog) return;
+    const opener = document.activeElement;
+    const firstFocus =
+      dialog.querySelector<HTMLElement>("[data-initial-focus]") ?? titleRef.current;
+    firstFocus?.setAttribute("autofocus", "");
+    dialog.showModal();
+    if (firstFocus && document.activeElement !== firstFocus) firstFocus.focus();
+
+    return () => {
+      dialog.close();
+      // The opener may belong to a parent dialog that is closing at the same time.
+      if (
+        document.activeElement === document.body &&
+        opener instanceof HTMLElement &&
+        opener.isConnected &&
+        !opener.closest("dialog:not([open])")
+      ) {
+        opener.focus();
+      }
+    };
   }, [open]);
 
   function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) onClose();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) onClose();
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    const stops = tabStops(event.currentTarget);
+    const first = stops[0];
+    const last = stops.at(-1);
+    const active = document.activeElement;
+    if (
+      event.shiftKey ? active === first || active === titleRef.current : active === last
+    ) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   }
 
   return (
@@ -43,12 +116,7 @@ export function Modal({ open, onClose, title, description, wide, children }: Mod
         event.preventDefault();
         onClose();
       }}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (!event.repeat) onClose();
-      }}
+      onKeyDown={handleKeyDown}
       onClick={handleBackdropClick}
     >
       <div className={styles.content}>

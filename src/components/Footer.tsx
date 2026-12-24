@@ -16,7 +16,7 @@ export function Footer() {
 
           <nav className={styles.links} aria-labelledby="footer-product">
             <h2 id="footer-product">Produto</h2>
-            <ul>
+            <ul role="list">
               <li>
                 <Link href="/">Início</Link>
               </li>
@@ -31,7 +31,7 @@ export function Footer() {
 
           <nav className={styles.links} aria-labelledby="footer-transparency">
             <h2 id="footer-transparency">Transparência</h2>
-            <ul>
+            <ul role="list">
               <li>
                 <Link href="/saiba-mais#privacidade">Privacidade</Link>
               </li>

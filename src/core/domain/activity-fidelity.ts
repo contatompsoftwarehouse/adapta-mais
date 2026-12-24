@@ -1,5 +1,5 @@
 import type { AdaptedActivity } from "./activity";
-import { findSourceQuestions, QUESTION_PATTERN } from "./activity-patterns";
+import { sourceActivityStructure, QUESTION_PATTERN } from "./activity-patterns";
 import { stripEmphasis } from "./rich-text";
 
 const markers = /\[(?:imagem|gráfico|fórmula|numeração|nota|página \d+ sem texto)\]/g;
@@ -25,14 +25,17 @@ function sameOptions(before: string[], after: readonly string[]) {
 export function preservesActivity(sourceText: string, activity: AdaptedActivity) {
   const { questions, passage, instructions, title } = activity;
   if (!passage.length && !instructions.length && !questions.length) return false;
-  const source = findSourceQuestions(sourceText);
+  const { questions: source } = sourceActivityStructure(sourceText);
   if (source.length) {
     if (source.length !== questions.length) return false;
     if (
       source.some(
         (item, index) =>
           item.number !== questions[index].number ||
-          !sameOptions(item.optionTexts, questions[index].options ?? []),
+          !sameOptions(
+            item.options.map((option) => option.text),
+            questions[index].options ?? [],
+          ),
       )
     )
       return false;

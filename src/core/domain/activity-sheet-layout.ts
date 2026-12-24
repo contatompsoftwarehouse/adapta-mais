@@ -1,0 +1,20 @@
+// Lengths relative to the activity's body font size.
+export const activitySheetLayout = {
+  pagePaddingHorizontalPt: 48,
+  pagePaddingVerticalPt: 40,
+  questionBorderHex: "#D6D8D8",
+  titleScale: 1.55,
+  titleLineHeight: 1.2,
+  titleSpacing: 1.05,
+  sectionSpacing: 1.25,
+  paragraphSpacing: 0.6,
+  stepSpacing: 0.55,
+  stepIndent: 1.6,
+  questionSpacing: 0.65,
+  questionPadding: 0.65,
+  questionIndent: 0.75,
+  questionNumberSize: 2.25,
+  statementSpacing: 0.7,
+  optionSpacing: 0.4,
+  optionLabelWidth: 2.5,
+} as const;

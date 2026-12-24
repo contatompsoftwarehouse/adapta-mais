@@ -8,21 +8,15 @@ import "./globals.css";
 
 const body = localFont({
   src: [
-    {
-      path: "../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2",
-      weight: "400",
-    },
-    {
-      path: "../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2",
-      weight: "700",
-    },
+    { path: "./fonts/AtkinsonHyperlegible-Regular.woff2", weight: "400" },
+    { path: "./fonts/AtkinsonHyperlegible-Bold.woff2", weight: "700" },
   ],
   variable: "--font-body",
   display: "swap",
 });
 
 const display = localFont({
-  src: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
+  src: "./fonts/Fraunces-Variable.woff2",
   weight: "100 900",
   adjustFontFallback: "Times New Roman",
   variable: "--font-display",

@@ -34,7 +34,7 @@ export function createAdaptActivityUseCase(): AdaptActivityUseCase {
   }
 
   const generator = new ResilientTextGenerator(generators, {
-    onAttempt: recordAttempt,
+    onAttempt: process.env.AI_METRICS === "false" ? undefined : recordAttempt,
     reserveAttempt: createAttemptGuard({
       perMinute: env.AI_ATTEMPTS_PER_MINUTE,
       perDay: env.AI_ATTEMPTS_PER_DAY,

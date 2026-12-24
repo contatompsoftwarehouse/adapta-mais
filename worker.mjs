@@ -14,3 +14,6 @@ export class AiQuota extends DurableObject {
     });
   }
 }
+
+export * from "./.open-next/worker.js";
+export { AdaptationBudget } from "./src/infrastructure/ai/adaptation-budget.ts";
