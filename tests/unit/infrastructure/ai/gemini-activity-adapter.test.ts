@@ -88,7 +88,7 @@ describe("GeminiActivityAdapter", () => {
     });
 
     const result = await adapterReturning(response).adapt({
-      sourceText: "texto",
+      sourceText: "1. Quanto é 2 + 2?",
       profile: dyslexia,
     });
 

@@ -8,6 +8,7 @@ const UNIVERSAL_RULES: readonly string[] = [
   "Mantenha TODAS as informações do texto-base: simplifique a linguagem, mas não omita fatos, termos importantes nem etapas.",
   "Não remova nem acrescente questões; mantenha a mesma quantidade e a mesma ordem.",
   "Mantenha a numeração original e todas as alternativas de cada questão, na ordem original.",
+  "Mantenha cada valor numérico em algarismos e na ordem original, sem repetir nem arredondar. Não acrescente valores no título, soluções ou gabaritos.",
   "Preserve os marcadores de importação, como [imagem], [gráfico] e [fórmula], nas respectivas posições.",
   "Não invente conteúdo, dados, gabaritos ou respostas que não estejam no original.",
   "Adapte a linguagem e a organização, não o conteúdo que está sendo avaliado.",

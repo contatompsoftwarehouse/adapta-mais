@@ -6,6 +6,10 @@ const optionalSecret = z
   .optional()
   .transform((value) => value || undefined);
 const aiEnvSchema = z.object({
+  AI_ATTEMPTS_PER_MINUTE: z.coerce.number().int().min(1).max(100).default(6),
+  AI_ATTEMPTS_PER_DAY: z.coerce.number().int().min(0).max(1000).default(100),
+  AI_DAILY_BUDGET_CENTS: z.coerce.number().int().nonnegative().default(500),
+  AI_ATTEMPT_RESERVE_CENTS: z.coerce.number().int().positive().default(10),
   GEMINI_API_KEY: optionalSecret,
   GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.6-flash"),
   GEMINI_FALLBACK_MODEL: z

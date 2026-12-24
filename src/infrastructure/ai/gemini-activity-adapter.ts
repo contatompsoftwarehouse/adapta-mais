@@ -1,11 +1,8 @@
+import { preservesActivity } from "@/core/domain/activity-fidelity";
 import type { AdaptedActivity } from "@/core/domain/activity";
-import {
-  findSourceQuestions,
-  OPTION_PATTERN,
-  QUESTION_PATTERN,
-} from "@/core/domain/activity-patterns";
+import { OPTION_PATTERN, QUESTION_PATTERN } from "@/core/domain/activity-patterns";
 import { activitySchema } from "@/core/domain/activity-schema";
-import { AiProviderError } from "@/core/domain/errors";
+import { AiProviderError, AppError } from "@/core/domain/errors";
 import {
   convertMarkdownBold,
   parseEmphasis,
@@ -18,7 +15,6 @@ import type { JsonTextGenerator } from "./text-generator";
 
 const sentences = new Intl.Segmenter("pt-BR", { granularity: "sentence" });
 const words = new Intl.Segmenter("pt-BR", { granularity: "word" });
-const MARKERS = /\[(?:imagem|gráfico|fórmula|numeração|nota|página \d+ sem texto)\]/g;
 
 function limitEmphasis(text: string): string {
   const plain = stripEmphasis(text);
@@ -94,44 +90,7 @@ function parseAdaptation(
       "A linguagem e a organização foram ajustadas ao perfil escolhido. Compare o resultado com a atividade original.",
   });
 
-  if (
-    !activity.passage.length &&
-    !activity.instructions.length &&
-    !activity.questions.length
-  ) {
-    throw new AiProviderError();
-  }
-
-  const source = findSourceQuestions(input.sourceText);
-  const outputNumbers = new Set(activity.questions.map(({ number }) => number));
-  if (!source.length && outputNumbers.size !== activity.questions.length)
-    throw new AiProviderError();
-  if (
-    source.length &&
-    (source.length !== activity.questions.length ||
-      source.some((question, index) => {
-        const adapted = activity.questions[index];
-        return (
-          question.number !== adapted.number ||
-          question.options.length !== (adapted.options?.length ?? 0)
-        );
-      }))
-  )
-    throw new AiProviderError();
-
-  const originalMarkers = input.sourceText.match(MARKERS) ?? [];
-  const adaptedText = [
-    activity.title,
-    ...activity.passage,
-    ...activity.instructions,
-    ...activity.questions.flatMap((question) => [
-      question.statement,
-      ...(question.options ?? []),
-    ]),
-  ].join("\n");
-  const outputMarkers = adaptedText.match(MARKERS) ?? [];
-  if (originalMarkers.join("\n") !== outputMarkers.join("\n"))
-    throw new AiProviderError();
+  if (!preservesActivity(input.sourceText, activity)) throw new AiProviderError();
   return activity;
 }
 
@@ -151,6 +110,7 @@ export class GeminiActivityAdapter implements ActivityAdapter {
       });
       return activity ?? parseAdaptation(rawJson, input);
     } catch (error) {
+      if (error instanceof AppError) throw error;
       throw new AiProviderError(error);
     }
   }

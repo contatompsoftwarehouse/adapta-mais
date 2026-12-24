@@ -8,6 +8,8 @@ import styles from "./ResultPanel.module.css";
 interface ResultPanelProps {
   readonly state: Exclude<AdaptState, { status: "idle" }>;
   readonly canSubmit: boolean;
+  readonly onCancel: () => void;
+  readonly originalText: string;
   readonly onRetry: () => void;
   readonly onFormat: () => void;
   readonly onEdit: () => void;
@@ -36,6 +38,8 @@ export function ResultPanel({
   state,
   canSubmit,
   onRetry,
+  onCancel,
+  originalText,
   onFormat,
   onEdit,
   onCopy,
@@ -62,7 +66,14 @@ export function ResultPanel({
         )}
       </div>
 
-      {state.status === "loading" && <LoadingState />}
+      {state.status === "loading" && (
+        <>
+          <LoadingState />
+          <Button variant="secondary" onClick={onCancel}>
+            Cancelar adaptação
+          </Button>
+        </>
+      )}
       {state.status === "error" && (
         <div className={styles.error}>
           <div role="alert">
@@ -93,7 +104,7 @@ export function ResultPanel({
           <p className={styles.review}>
             Revise o conteúdo antes de entregar ao aluno.
             {!state.result.formattedOnly &&
-              " A IA pode omitir informações ou mudar o sentido de uma questão."}
+              " Confira o objetivo, os dados, a ordem das alternativas e se há pistas que revelem a resposta."}
           </p>
           <div className={styles.toolbar}>
             <Button variant="secondary" onClick={onCopy}>
@@ -118,6 +129,14 @@ export function ResultPanel({
                 (exporting === "pdf" ? "Preparando PDF." : "Preparando Word.")}
             </span>
           </div>
+          {!state.result.formattedOnly && (
+            <details className={styles.notes}>
+              <summary className={styles.notesSummary}>
+                Comparar com a atividade original
+              </summary>
+              <p className={styles.notesText}>{originalText}</p>
+            </details>
+          )}
           <ResultSheet
             activity={state.result.activity}
             visual={state.result.profile.visual}

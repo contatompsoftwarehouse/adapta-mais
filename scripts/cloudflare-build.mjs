@@ -29,8 +29,14 @@ const require = createRequire(import.meta.url);
 const manifestPath = require.resolve("@opennextjs/cloudflare/package.json");
 const { bin } = JSON.parse(readFileSync(manifestPath, "utf8"));
 const cli = resolve(dirname(manifestPath), bin["opennextjs-cloudflare"]);
+const buildEnv = {
+  ...process.env,
+  NEXT_PUBLIC_DOCUMENTS_MODE: "browser",
+  NEXT_PUBLIC_WORKER_BUILD: "true",
+};
+for (const key of sensitive) delete buildEnv[key];
 const result = spawnSync(process.execPath, [cli, "build"], {
-  env: { ...process.env, NEXT_PUBLIC_DOCUMENTS_MODE: "browser" },
+  env: buildEnv,
   stdio: "inherit",
 });
 

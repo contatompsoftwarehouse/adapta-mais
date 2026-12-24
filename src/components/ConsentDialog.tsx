@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ExternalLink } from "./ExternalLink";
 import { useState, type FormEvent } from "react";
 import { Button } from "./Button";
 import styles from "./ConsentDialog.module.css";
@@ -10,14 +10,9 @@ interface ConsentDialogProps {
   readonly open: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
-  readonly onPrivacyNavigate: () => void;
 }
 
-function ConsentForm({
-  onCancel,
-  onConfirm,
-  onPrivacyNavigate,
-}: Omit<ConsentDialogProps, "open">) {
+function ConsentForm({ onCancel, onConfirm }: Omit<ConsentDialogProps, "open">) {
   const [checked, setChecked] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,8 +25,8 @@ function ConsentForm({
       <p className={styles.text}>
         A adaptação envia o texto revisado a um serviço externo de IA. O Google Gemini é o
         provedor principal, e a OpenAI pode receber o texto quando estiver configurada
-        como reserva. A opção “Só formatar” mantém o texto no navegador durante a
-        formatação.
+        como reserva. No plano gratuito do Gemini, o conteúdo pode ser analisado por
+        pessoas. Não envie informações confidenciais. “Só formatar” funciona sem IA.
       </p>
 
       <label className={styles.check}>
@@ -48,9 +43,9 @@ function ConsentForm({
       </label>
 
       <p className={styles.link}>
-        <Link href="/saiba-mais#privacidade" onNavigate={onPrivacyNavigate}>
+        <ExternalLink href="/saiba-mais#privacidade">
           Entenda como os dados são tratados
-        </Link>
+        </ExternalLink>
       </p>
 
       <div className={styles.actions}>
@@ -65,19 +60,10 @@ function ConsentForm({
   );
 }
 
-export function ConsentDialog({
-  open,
-  onCancel,
-  onConfirm,
-  onPrivacyNavigate,
-}: ConsentDialogProps) {
+export function ConsentDialog({ open, onCancel, onConfirm }: ConsentDialogProps) {
   return (
     <Modal open={open} onClose={onCancel} title="Antes de adaptar">
-      <ConsentForm
-        onCancel={onCancel}
-        onConfirm={onConfirm}
-        onPrivacyNavigate={onPrivacyNavigate}
-      />
+      <ConsentForm onCancel={onCancel} onConfirm={onConfirm} />
     </Modal>
   );
 }

@@ -95,3 +95,13 @@
   content: counter(option, lower-alpha) ") ";
   font-weight: 700;
 }
+
+@media (max-width: 600px) {
+  .sheet {
+    padding: 1rem;
+    box-shadow: none;
+  }
+  .options {
+    padding-inline-start: 0.5em;
+  }
+}

@@ -114,8 +114,20 @@ export default function LearnMorePage() {
                 padrão.
               </p>
               <p>
-                O tratamento do texto enviado a um provedor depende dos termos e da
-                configuração desse serviço.
+                No plano gratuito do Gemini, o Google pode usar o conteúdo para melhorar
+                produtos e permitir revisão humana. Não envie material confidencial. A
+                verificação automática identifica apenas alguns formatos de e-mail, CPF e
+                telefone. Confira também nomes, laudos e outros identificadores.
+              </p>
+              <p>
+                Para limitar o uso da IA, o Worker registra contadores diários e um
+                identificador derivado do IP e do minuto. A próxima tentativa aceita em
+                outro minuto substitui os identificadores anteriores.
+              </p>
+              <p>
+                <ExternalLink href="https://ai.google.dev/gemini-api/terms">
+                  Termos e uso de dados do Gemini
+                </ExternalLink>
               </p>
               <p>
                 <ExternalLink href="https://developers.openai.com/api/docs/guides/your-data">

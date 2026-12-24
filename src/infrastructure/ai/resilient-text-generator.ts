@@ -5,7 +5,16 @@ import {
   type JsonTextGenerator,
 } from "./text-generator";
 
+export interface AttemptMetric {
+  fallback: boolean;
+  attempt: number;
+  durationMs: number;
+  outcome: "success" | "failure" | "timeout" | "cancelled";
+}
+
 export interface ResilienceOptions {
+  readonly onAttempt?: (metric: AttemptMetric) => void;
+  readonly reserveAttempt?: () => Promise<void>;
   readonly maxAttemptsPerGenerator: number;
   readonly baseDelayMs: number;
   readonly totalTimeoutMs?: number;
@@ -37,6 +46,10 @@ export class ResilientTextGenerator implements JsonTextGenerator {
         signal.throwIfAborted();
         const remaining = deadline - Date.now();
         if (remaining <= 0) throw new Error("Tempo total da adaptação esgotado.");
+        if (this.options.reserveAttempt) {
+          await this.options.reserveAttempt();
+          signal.throwIfAborted();
+        }
         const share = Math.max(
           1,
           Math.floor(remaining / (this.generators.length - index)),
@@ -45,22 +58,33 @@ export class ResilientTextGenerator implements JsonTextGenerator {
           signal,
           AbortSignal.timeout(Math.min(attemptTimeoutMs ?? share, share)),
         ]);
+        const started = Date.now();
+        let outcome: AttemptMetric["outcome"] = "failure";
         try {
           const result = await this.generateWithinAttempt(generator, {
             ...request,
             signal: attemptSignal,
           });
           request.validateJson?.(result);
+          outcome = "success";
           return result;
         } catch (error) {
+          if (request.signal?.aborted) outcome = "cancelled";
+          else if (attemptSignal.aborted) outcome = "timeout";
           lastError = error;
           if (attemptSignal.aborted || !(error instanceof TransientGenerationError))
             break;
-
-          const backoff = baseDelayMs * 2 ** (attempt - 1);
-          if (attempt >= maxAttemptsPerGenerator || backoff >= share) break;
-          await (sleep ? sleep(backoff) : delay(backoff, undefined, { signal }));
+        } finally {
+          this.options.onAttempt?.({
+            fallback: index > 0,
+            attempt,
+            durationMs: Date.now() - started,
+            outcome,
+          });
         }
+        const backoff = baseDelayMs * 2 ** (attempt - 1);
+        if (attempt >= maxAttemptsPerGenerator || backoff >= share) break;
+        await (sleep ? sleep(backoff) : delay(backoff, undefined, { signal }));
       }
     }
 

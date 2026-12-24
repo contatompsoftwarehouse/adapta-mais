@@ -41,9 +41,14 @@ export function useImportActivity() {
           error instanceof Error ? error.message : "Não foi possível importar o arquivo.",
       });
     } finally {
-      controllerRef.current = null;
+      if (controllerRef.current === controller) controllerRef.current = null;
     }
   }
 
-  return { state, read, reset: () => setState({ status: "idle" }) };
+  function reset() {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setState({ status: "idle" });
+  }
+  return { state, read, reset };
 }

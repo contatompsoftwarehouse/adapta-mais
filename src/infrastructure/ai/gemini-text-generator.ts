@@ -36,6 +36,11 @@ export class GeminiTextGenerator implements JsonTextGenerator {
       });
       return response.text ?? "";
     } catch (error) {
+      console.warn("[GEMINI_FAILURE]", {
+        status: error instanceof ApiError ? error.status : undefined,
+        aborted: request.signal?.aborted ?? false,
+        network: error instanceof TypeError,
+      });
       const retry =
         error instanceof ApiError
           ? retryableStatus(error.status)

@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
 export function GET() {
-  return NextResponse.json({ status: "ok", app: "Adapta+" });
+  return NextResponse.json(
+    { status: "ok", app: "Adapta+" },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

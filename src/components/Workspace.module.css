@@ -11,3 +11,11 @@
 .result h2 {
   scroll-margin-top: 6rem;
 }
+
+@media (max-width: 600px) {
+  .result {
+    width: calc(100% - 1.5rem);
+    padding: 1rem;
+    margin-top: 1rem;
+  }
+}

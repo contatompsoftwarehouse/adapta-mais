@@ -75,7 +75,10 @@ export function DocumentImport({ disabled, state, onFile }: DocumentImportProps)
         <p id="import-hint" className={styles.hint}>
           Selecione ou arraste um PDF ou Word (.docx) de até {MAX_UPLOAD_MB} MB. PDFs
           podem ter até {MAX_PDF_PAGES} páginas. Remova dados pessoais de alunos antes de
-          importar.
+          importar.{" "}
+          {process.env.NEXT_PUBLIC_DOCUMENTS_MODE === "browser"
+            ? "O arquivo é lido neste navegador."
+            : "O arquivo será enviado ao servidor do Adapta+ para leitura."}
         </p>
       </div>
       <div role="status" className={styles.status}>

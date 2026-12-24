@@ -11,8 +11,8 @@ export const adhdProfile: LearningProfile = {
       "Escreva as instruções em passos numerados e diretos, começando com um verbo de ação.",
       "Deixe claro, no início, o que precisa ser feito e o que será entregue.",
       "Destaque as palavras-chave de cada instrução.",
-      "Mantenha cada questão independente e com enunciado curto.",
-      "Elimine informações que não sejam necessárias para resolver a questão.",
+      "Use enunciados curtos. Preserve referências a questões anteriores e ao texto de apoio.",
+      "Separe os dados de apoio do comando sem eliminar fatos, exemplos ou alternativas.",
     ],
     avoid: [
       "Textos longos antes da primeira pergunta.",

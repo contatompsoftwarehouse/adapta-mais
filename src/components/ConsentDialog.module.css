@@ -37,3 +37,18 @@
   gap: var(--space-3);
   flex-wrap: wrap;
 }
+@media (max-width: 520px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 0.5rem;
+  }
+  .actions button {
+    padding-inline: 0.45rem;
+    line-height: 1.2;
+  }
+  .text,
+  .check {
+    line-height: 1.45;
+  }
+}

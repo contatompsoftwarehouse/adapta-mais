@@ -7,7 +7,9 @@ import { GeminiTextGenerator } from "./ai/gemini-text-generator";
 import { OpenAiTextGenerator } from "./ai/openai-text-generator";
 import { ResilientTextGenerator } from "./ai/resilient-text-generator";
 import type { JsonTextGenerator } from "./ai/text-generator";
+import { recordAttempt } from "./monitoring";
 import { getAiEnv } from "./config/env";
+import { createAttemptGuard } from "./ai/attempt-guard";
 
 let adaptation: AdaptActivityUseCase | undefined;
 
@@ -32,6 +34,13 @@ export function createAdaptActivityUseCase(): AdaptActivityUseCase {
   }
 
   const generator = new ResilientTextGenerator(generators, {
+    onAttempt: recordAttempt,
+    reserveAttempt: createAttemptGuard({
+      perMinute: env.AI_ATTEMPTS_PER_MINUTE,
+      perDay: env.AI_ATTEMPTS_PER_DAY,
+      dailyCents: env.AI_DAILY_BUDGET_CENTS,
+      attemptCents: env.AI_ATTEMPT_RESERVE_CENTS,
+    }),
     maxAttemptsPerGenerator: 2,
     baseDelayMs: 500,
     totalTimeoutMs: env.AI_TOTAL_TIMEOUT_MS,

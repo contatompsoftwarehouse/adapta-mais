@@ -8,7 +8,7 @@ export const dyslexiaProfile: LearningProfile = {
     highlightKeywords: true,
     guidelines: [
       "Use frases curtas, com uma ideia por frase.",
-      "Prefira palavras simples e de uso comum; explique termos técnicos entre parênteses na primeira vez que aparecerem.",
+      "Use palavras comuns. Preserve termos técnicos e não explique conceitos que o aluno deve identificar.",
       "Divida textos longos em parágrafos curtos, de no máximo 3 frases.",
       "Escreva as instruções em passos numerados, um comando por passo.",
       "Use voz ativa e ordem direta (sujeito, verbo, complemento).",

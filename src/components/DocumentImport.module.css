@@ -46,3 +46,54 @@
 .warnings ul {
   padding-inline-start: 1.25rem;
 }
+
+@media (max-width: 520px) {
+  .dropzone {
+    background: #f3f8f5;
+    border: 1px dashed #729989;
+    border-radius: 0.95rem;
+    padding: 0.8rem;
+    gap: 0.6rem;
+  }
+  .dropzone button {
+    width: 100%;
+    border: 1px solid #a3bdb3;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .dropzone button::before {
+    content: "";
+    width: 1.05rem;
+    height: 1.05rem;
+    background: currentColor;
+    clip-path: polygon(
+      45% 65%,
+      45% 20%,
+      25% 40%,
+      18% 33%,
+      50% 0,
+      82% 33%,
+      75% 40%,
+      55% 20%,
+      55% 65%,
+      45% 65%,
+      45% 90%,
+      90% 90%,
+      90% 63%,
+      100% 63%,
+      100% 100%,
+      0 100%,
+      0 63%,
+      10% 63%,
+      10% 90%,
+      45% 90%
+    );
+  }
+  .hint {
+    line-height: 1.4;
+    font-size: 0.89rem;
+  }
+}

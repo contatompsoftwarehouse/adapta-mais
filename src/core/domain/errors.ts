@@ -1,4 +1,6 @@
 export type ErrorCode =
+  | "AI_QUOTA_EXCEEDED"
+  | "AI_QUOTA_UNAVAILABLE"
   | "VALIDATION_ERROR"
   | "UNSUPPORTED_FILE"
   | "FILE_TOO_LARGE"
@@ -58,6 +60,16 @@ export class DocumentWithoutTextError extends AppError {
       "Não encontramos texto neste arquivo. Se for um PDF escaneado (só imagem), digite o texto ou envie uma versão com texto selecionável.",
       "DOCUMENT_WITHOUT_TEXT",
       422,
+    );
+  }
+}
+
+export class AiQuotaError extends AppError {
+  constructor(readonly retryAfter: number) {
+    super(
+      "O limite de uso da IA foi atingido. Tente mais tarde ou use Só formatar.",
+      "AI_QUOTA_EXCEEDED",
+      429,
     );
   }
 }

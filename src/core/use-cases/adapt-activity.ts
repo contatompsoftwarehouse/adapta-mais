@@ -1,4 +1,5 @@
 import type { AdaptedActivity } from "../domain/activity";
+import { privacyWarning } from "../domain/activity-privacy";
 import { ValidationError } from "../domain/errors";
 import type { LearningProfile } from "../domain/learning-profile";
 import type { ActivityAdapter } from "../ports/activity-adapter.port";
@@ -38,6 +39,8 @@ export class AdaptActivityUseCase {
       throw new ValidationError("Perfil de aprendizagem inválido.");
     }
 
+    const warning = privacyWarning(sourceText);
+    if (warning) throw new ValidationError(warning);
     const profile = getProfile(input.profileId);
     const activity = await this.adapter.adapt({
       sourceText,

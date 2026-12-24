@@ -10,9 +10,9 @@ export const autismProfile: LearningProfile = {
       "Use linguagem literal, clara e objetiva.",
       "Diga exatamente o que se espera como resposta (por exemplo: 'Escreva uma frase.').",
       "Mantenha uma estrutura previsível: todas as questões seguem o mesmo formato.",
-      "Dê um exemplo resolvido quando a tarefa for nova, se o texto original permitir.",
-      "Indique quantas questões existem e quantas respostas são esperadas.",
-      "Use contextos concretos e específicos em vez de situações hipotéticas abstratas.",
+      "Mantenha exemplos resolvidos apenas quando já existirem no original. Nunca resolva a questão do aluno.",
+      "Explicite o formato da resposta quando já indicado no original. Não crie exigências novas.",
+      "Explique o contexto com linguagem concreta, preservando situações hipotéticas que façam parte da avaliação.",
     ],
     avoid: [
       "Metáforas, ironia, sarcasmo e expressões figuradas.",

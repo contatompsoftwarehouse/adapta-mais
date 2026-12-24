@@ -157,3 +157,27 @@
     align-self: start;
   }
 }
+
+@media (max-width: 600px) {
+  .main {
+    padding: 1.7rem 1rem 3rem;
+  }
+  .lead {
+    line-height: 1.5;
+    margin-bottom: 1.4rem;
+  }
+  .toc {
+    border-radius: 1rem;
+    box-shadow: 0 5px 20px #183f3510;
+  }
+  .tocLink {
+    padding: 0.5rem;
+  }
+  .notice {
+    padding: 1rem;
+    border-left-width: 4px;
+  }
+  .sectionTitle {
+    line-height: 1.15;
+  }
+}

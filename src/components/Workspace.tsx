@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { downloadActivity } from "@/client/document-api";
 import { MAX_INPUT_CHARS } from "@/client/limits";
 import { activityToPlainText } from "@/core/domain/activity-text";
+import { privacyWarning } from "@/core/domain/activity-privacy";
 import type { LearningProfileId } from "@/core/domain/learning-profile";
 import type { ExportFormat } from "@/core/ports/document-exporter.port";
 import { listProfiles } from "@/core/profiles";
@@ -27,7 +28,6 @@ export function Workspace() {
   const [profileId, setProfileId] = useState<LearningProfileId>("dyslexia");
   const { isEditorOpen, setIsEditorOpen } = useActivityEditor();
   const [step, setStep] = useState<ActivityStep>("Atividade");
-  const [hasConsented, setHasConsented] = useState(false);
   const [isConsentOpen, setIsConsentOpen] = useState(false);
   const [isClearOpen, setIsClearOpen] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -59,37 +59,28 @@ export function Workspace() {
 
   function openEditor(profile?: LearningProfileId) {
     if (profile) {
+      if (profile !== profileId) reset();
       setProfileId(profile);
       setStep(canSubmit ? "Perfil" : "Atividade");
     }
     setIsEditorOpen(true);
   }
 
-  function runAdaptation() {
-    setIsEditorOpen(false);
-    setStep("Atividade");
-    void adapt({ text, profileId, confirmedNoPersonalData: true });
-  }
-
   function handleTextChange(value: string) {
     setText(value);
-    setHasConsented(false);
+    reset();
   }
 
   function handleSubmit() {
-    if (!canSubmit) return;
-    if (!hasConsented) {
-      setIsConsentOpen(true);
-      return;
-    }
-    runAdaptation();
+    if (canSubmit && !privacyWarning(text)) setIsConsentOpen(true);
   }
 
   function handleConsentConfirm() {
     setIsConsentOpen(false);
-    if (!canSubmit) return;
-    setHasConsented(true);
-    runAdaptation();
+    if (!canSubmit || privacyWarning(text)) return;
+    setIsEditorOpen(false);
+    setStep("Atividade");
+    void adapt({ text, profileId, confirmedNoPersonalData: true });
   }
 
   function handleFormat() {
@@ -101,17 +92,14 @@ export function Workspace() {
 
   function handleClearConfirm() {
     handleTextChange("");
-    reset();
     resetImport();
     setIsClearOpen(false);
+    requestAnimationFrame(() => document.getElementById("activity-text")?.focus());
     showToast("info", "Texto removido.");
   }
 
   function readFile(file: File) {
-    void read(file, (result) => {
-      handleTextChange(result.text);
-      reset();
-    });
+    void read(file, (result) => handleTextChange(result.text));
   }
 
   function handleFile(file: File) {
@@ -160,6 +148,12 @@ export function Workspace() {
             state={state}
             canSubmit={canSubmit}
             onRetry={handleSubmit}
+            onCancel={() => {
+              reset();
+              setStep("Revisão");
+              openEditor();
+            }}
+            originalText={text}
             onFormat={handleFormat}
             onEdit={() => {
               setStep("Atividade");
@@ -182,7 +176,10 @@ export function Workspace() {
 
       <Modal
         open={isEditorOpen}
-        onClose={() => setIsEditorOpen(false)}
+        onClose={() => {
+          if (isImporting) resetImport();
+          setIsEditorOpen(false);
+        }}
         title="Adaptar atividade"
         wide
       >
@@ -193,7 +190,10 @@ export function Workspace() {
           onTextChange={handleTextChange}
           profiles={profiles}
           profileId={profileId}
-          onProfileChange={setProfileId}
+          onProfileChange={(id) => {
+            reset();
+            setProfileId(id);
+          }}
           onSubmit={handleSubmit}
           onClear={() => setIsClearOpen(true)}
           onFormat={handleFormat}
@@ -214,10 +214,6 @@ export function Workspace() {
         open={isConsentOpen}
         onCancel={() => setIsConsentOpen(false)}
         onConfirm={handleConsentConfirm}
-        onPrivacyNavigate={() => {
-          setIsConsentOpen(false);
-          setIsEditorOpen(false);
-        }}
       />
       <ConfirmDialog
         open={isClearOpen}

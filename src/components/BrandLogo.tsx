@@ -4,7 +4,7 @@ import styles from "./BrandLogo.module.css";
 export function BrandLogo() {
   return (
     <span className={styles.logo} aria-hidden="true">
-      <Image src="/Logo%20Adapta%2B.png" alt="" width={2172} height={724} unoptimized />
+      <Image src="/adapta-logo.webp" alt="" width={768} height={256} unoptimized />
     </span>
   );
 }

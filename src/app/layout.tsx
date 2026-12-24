@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import { ActivityEditorProvider } from "@/components/ActivityEditorProvider";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ToastProvider } from "@/components/ToastProvider";
 import "./globals.css";
 
-const body = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const body = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2",
+      weight: "400",
+    },
+    {
+      path: "../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2",
+      weight: "700",
+    },
+  ],
   variable: "--font-body",
   display: "swap",
 });
 
-const display = Fraunces({
-  subsets: ["latin"],
+const display = localFont({
+  src: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
+  weight: "100 900",
+  adjustFontFallback: "Times New Roman",
   variable: "--font-display",
   display: "swap",
 });

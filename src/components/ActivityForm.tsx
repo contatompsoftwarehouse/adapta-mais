@@ -1,3 +1,4 @@
+import { privacyWarning } from "@/core/domain/activity-privacy";
 import { useEffect, useRef, type ReactNode, type FormEvent } from "react";
 import type { LearningProfile, LearningProfileId } from "@/core/domain/learning-profile";
 import { Button } from "./Button";
@@ -55,6 +56,7 @@ export function ActivityForm({
   maxChars,
 }: ActivityFormProps) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const warning = privacyWarning(text);
   const previousStep = useRef(step);
   const position = steps.indexOf(step);
   const excess = text.length - maxChars;
@@ -126,10 +128,14 @@ export function ActivityForm({
                 placeholder="Cole o texto e as questões da atividade."
                 aria-describedby="activity-hint activity-counter"
                 aria-invalid={excess > 0}
+                autoComplete="off"
+                spellCheck={false}
                 disabled={busy}
               />
               <div className={styles.meta}>
-                <p id="activity-hint">Retire os dados pessoais de alunos.</p>
+                <p id="activity-hint" role="status">
+                  {warning ?? "Retire os dados pessoais de alunos."}
+                </p>
                 <p
                   id="activity-counter"
                   className={excess > 0 ? styles.counterOver : undefined}
@@ -177,6 +183,7 @@ export function ActivityForm({
                 <p>Aplica a apresentação do perfil e mantém o texto original.</p>
               </div>
             </div>
+            {warning && <p role="alert">{warning}</p>}
           </>
         )}
       </div>
@@ -197,7 +204,10 @@ export function ActivityForm({
               Só formatar
             </Button>
           )}
-          <Button type="submit" disabled={!canContinue}>
+          <Button
+            type="submit"
+            disabled={!canContinue || (step === "Revisão" && !!warning)}
+          >
             {step === "Revisão" ? "Adaptar com IA" : "Continuar"}
           </Button>
         </div>

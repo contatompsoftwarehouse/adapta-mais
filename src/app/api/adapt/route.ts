@@ -1,3 +1,4 @@
+import { monitorAdaptation } from "@/infrastructure/monitoring";
 import { z } from "zod";
 import { MAX_INPUT_CHARS } from "@/core/domain/activity-limits";
 import { ValidationError } from "@/core/domain/errors";
@@ -14,7 +15,11 @@ const requestSchema = z.object({
   confirmedNoPersonalData: z.literal(true),
 });
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return monitorAdaptation(() => adapt(request));
+}
+
+async function adapt(request: Request) {
   try {
     const body = await readJson(request, MAX_INPUT_CHARS * 6 + 1024);
     const parsed = requestSchema.safeParse(body);
