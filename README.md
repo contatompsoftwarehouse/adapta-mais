@@ -92,7 +92,7 @@ npm run deploy:cloudflare
 
 Para publicar pelo painel **Workers Builds**, use `npm run build:cloudflare` como comando de build e `npx opennextjs-cloudflare deploy` como comando de deploy. Configure `NODE_VERSION=24` no ambiente de build.
 
-Para habilitar a IA após a publicação, adicione as chaves como segredos do Worker. A segunda chave é opcional.
+Configure `GEMINI_API_KEY` como segredo de execução do Worker. Remova as chaves de IA das variáveis de build do Workers Builds, pois outros comandos da pipeline podem acessá-las. O script de build as remove do ambiente enviado ao OpenNext. Para usar apenas Gemini, deixe `OPENAI_API_KEY` ausente.
 
 ```sh
 npx wrangler secret put GEMINI_API_KEY
